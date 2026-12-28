@@ -1,9 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import {
-  Box,
-  Button
-} from '@mui/material';
+import { Box, Button, Fab } from '@mui/material';
+import ChatBubbleOutlineOutlinedIcon from '@mui/icons-material/ChatBubbleOutlineOutlined';
 import { useOrderDetail } from '@/hooks/useOrderDetail';
 import { LoadingScreen } from '@/components/ui/LoadingScreen';
 import { ErrorMessage } from '@/components/ui/ErrorMessage';
@@ -13,10 +11,29 @@ import { OrderDetailSidebar } from '@/components/orders/detail/OrderDetailSideba
 import { orderService } from '@/services/order.service';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { ActionsMenu, type ActionsMenuItem } from '@/components/ui/buttons/ActionsMenu';
+import { useAuthStore } from '@/store/auth.store';
+import { useActiveReturnForm } from '@/hooks/useActiveReturnForm';
+import { shouldShowSupportFab } from '@/utils/returnEligibility';
+import SupportReturnDrawer from '@/components/orders/SupportReturnDrawer';
 
 const OrderDetailPage: React.FC = () => {
   const { id = '' } = useParams<{ id: string }>();
   const { order, isLoading, error, refetch } = useOrderDetail(id);
+  const user = useAuthStore((s) => s.user);
+  const [supportOpen, setSupportOpen] = useState(false);
+
+  // Only fetch the active form when the user is a DROPSHIPPER AND the order is
+  // an internal platform order (never Tiendanube).
+  const enabled = Boolean(
+    order &&
+      user?.role === 'DROPSHIPPER' &&
+      (order.channel || '').toLowerCase() !== 'tiendanube',
+  );
+  const { form: activeForm } = useActiveReturnForm({ enabled });
+
+  const canShowSupportFab = Boolean(
+    order && shouldShowSupportFab(order, user?.role, activeForm),
+  );
 
   const handlePay = async () => {
     try {
@@ -28,15 +45,15 @@ const OrderDetailPage: React.FC = () => {
   };
 
   const handleCancel = () => {
-    // TODO: Lógica para cancelar el pedido (ej: orderService.cancelOrder(id))
     console.log('Cancelar pedido:', id);
   };
 
   if (isLoading) return <LoadingScreen message="Cargando pedido..." />;
-  if (error || !order) return <ErrorMessage message={error ?? 'Pedido no encontrado.'} onRetry={refetch} />;
+  if (error || !order)
+    return <ErrorMessage message={error ?? 'Pedido no encontrado.'} onRetry={refetch} />;
 
   const isPendingPayment = order.status === 'pending_payment';
-  const isTiendanube = order.channel === 'tiendanube'; 
+  const isTiendanube = order.channel === 'tiendanube';
 
   const menuActions: ActionsMenuItem[] = [
     {
@@ -48,17 +65,20 @@ const OrderDetailPage: React.FC = () => {
 
   return (
     <Box sx={{ px: 0, mt: 3 }}>
-      <PageHeader title={`Pedido #${order.orderNumber}`} actions={
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          {isPendingPayment && (
-            <Button variant="contained" onClick={handlePay}>
-              Pagar
-            </Button>
-          )}
-          {/* El menú va siempre, fuera del condicional */}
-          <ActionsMenu actions={menuActions} ariaLabel="Acciones del pedido" />
-        </Box>
-      } />
+      <PageHeader
+        title={`Pedido #${order.orderNumber}`}
+        actions={
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            {isPendingPayment && (
+              <Button variant="contained" onClick={handlePay}>
+                Pagar
+              </Button>
+            )}
+            <ActionsMenu actions={menuActions} ariaLabel="Acciones del pedido" />
+          </Box>
+        }
+      />
+
       {/* ── Two-column layout ── */}
       <Box
         sx={{
@@ -70,8 +90,8 @@ const OrderDetailPage: React.FC = () => {
       >
         {/* Left column */}
         <Box>
-          <OrderStatusSection status={order.status} isTiendanube={isTiendanube}/>
-          <OrderDetailProducts subOrders={order.subOrders} isTiendanube={isTiendanube}/>
+          <OrderStatusSection status={order.status} isTiendanube={isTiendanube} />
+          <OrderDetailProducts subOrders={order.subOrders} isTiendanube={isTiendanube} />
         </Box>
 
         {/* Right column */}
@@ -84,6 +104,38 @@ const OrderDetailPage: React.FC = () => {
           <OrderDetailSidebar order={order} />
         </Box>
       </Box>
+
+      {/* Floating support/return button — internal platform orders only, eligible only */}
+      {activeForm && canShowSupportFab && (
+        <Fab
+          color="primary"
+          aria-label="Soporte y devoluciones"
+          onClick={() => setSupportOpen(true)}
+          sx={{
+            position: 'fixed',
+            bottom: 24,
+            right: 24,
+            zIndex: 1200,
+          }}
+        >
+          <ChatBubbleOutlineOutlinedIcon />
+        </Fab>
+      )}
+
+      {/* Drawer mounts only while open. It survives refetch even if eligibility
+          flips to false after a successful submission, so the confirmation view
+          stays visible until the user closes it. */}
+      {activeForm && supportOpen && (
+        <SupportReturnDrawer
+          order={order}
+          form={activeForm}
+          open={supportOpen}
+          onClose={() => setSupportOpen(false)}
+          onSuccess={() => {
+            refetch();
+          }}
+        />
+      )}
     </Box>
   );
 };
