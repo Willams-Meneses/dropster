@@ -1,5 +1,18 @@
 import type { ApiProduct } from '@/types/product.type';
-import type { Listing, ListingVariant } from '@/types/listings.type';
+import type { Listing, ListingStatus, ListingVariant } from '@/types/listings.type';
+
+function deriveListingStatus(product: ApiProduct): ListingStatus {
+  switch (product.publicationStatus) {
+    case 'under_review':
+      return 'in_review';
+    case 'paused':
+      return 'hidden';
+    case 'published':
+    default:
+      // Backward compatibility: si publicationStatus es undefined, caer a isActive
+      return product.isActive ? 'active' : 'hidden';
+  }
+}
 
 export function mapApiProductToListing(product: ApiProduct): Listing {
   const variants: ListingVariant[] = product.variants.map((v) => {
@@ -16,16 +29,14 @@ export function mapApiProductToListing(product: ApiProduct): Listing {
     };
   });
 
-  // Status derivado de isActive del producto
-  const status: Listing['status'] = product.isActive ? 'active' : 'hidden';
-
   return {
     id: product.id,
     name: product.name,
     imageUrl: product.images[0]?.url,
     tags: product.category ? [product.category.name] : [],
-    status,
+    status: deriveListingStatus(product),
     variants,
+    moderationNote: product.moderationNote ?? null,
   };
 }
 

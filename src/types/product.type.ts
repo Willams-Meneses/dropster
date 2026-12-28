@@ -5,6 +5,8 @@ export const CARD_VARIANT = {
 
 export type CardVariant = typeof CARD_VARIANT[keyof typeof CARD_VARIANT];
 
+export type ProductPublicationStatus = 'published' | 'under_review' | 'paused';
+
 // ─── API response types ───────────────────────────────────────────────────────
 
 export interface ProductImage {
@@ -53,6 +55,10 @@ export interface ApiProduct {
   variants: ProductVariant[];
   isActive: boolean;
   updatedAt: string;
+  publicationStatus?: ProductPublicationStatus;
+  moderationNote?: string | null;
+  moderatedAt?: string | null;
+  moderatedByName?: string | null;
 }
 
 // ─── UI model (lo que espera CardProduct) ─────────────────────────────────────

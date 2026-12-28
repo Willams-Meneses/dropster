@@ -35,4 +35,6 @@ export const SHIPMENT_STATUS_CONFIG: Record<ShipmentStatus, StatusChipConfig> = 
   delivered: { label: 'Entregado', backgroundColor: '#DCFCE7', textColor: colors.green.main },
   pending: { label: 'No despachado aún', backgroundColor: colors.neutral[300], textColor: colors.content.body },
   cancelled: { label: 'Cancelado', backgroundColor: colors.neutral[400], textColor: colors.white },
+  return_requested: { label: 'Devolución solicitada', backgroundColor: colors.status.warning, textColor: colors.white },
+  returned: { label: 'Devuelto', backgroundColor: colors.neutral[400], textColor: colors.white },
 };
