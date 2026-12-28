@@ -28,17 +28,6 @@ export interface ApiOrderItem {
   variant: ApiOrderItemVariant;
 }
 
-export interface ApiSubOrder {
-  id: string;
-  status: ApiSubOrderStatus;
-  shippingCost: string;
-  tracking?: string | null;
-  createdAt: string;
-  providerId?: string;
-  providerName?: string;
-  items: ApiOrderItem[];
-}
-
 export type ApiOrderStatus =
   | 'pending_payment'
   | 'paid'
@@ -55,15 +44,16 @@ export type ApiSubOrderStatus =
   | 'returned'
   | 'cancelled';
 
-export interface ApiOrderItem {
+export interface ApiSubOrder {
   id: string;
-  variantId: string;
-  quantity: number;
-  unitPrice: string;
-  name?: string;
-  sku?: string;
-  imageUrl?: string;
-  variantName?: string;
+  status: ApiSubOrderStatus;
+  shippingCost: string;
+  tracking?: string | null;
+  createdAt: string;
+  updatedAt?: string;
+  providerId?: string;
+  providerName?: string;
+  items: ApiOrderItem[];
 }
 
 export interface ApiOrder {
@@ -79,6 +69,8 @@ export interface ApiOrder {
   customerLocalidad?: string;
   customerProvincia?: string;
   createdAt: string;
+  updatedAt?: string;
+  deliveredAt?: string | null;
   subOrders: ApiSubOrder[];
 }
 
@@ -103,10 +95,18 @@ export type OrderStatus =
   | 'not_delivered'
   | 'cancelled';
 
-export type ShipmentStatus = 'in_transit' | 'delivered' | 'pending' | 'cancelled';
+export type ShipmentStatus =
+  | 'in_transit'
+  | 'delivered'
+  | 'pending'
+  | 'cancelled'
+  | 'return_requested'
+  | 'returned';
 
 export interface OrderItem {
   id: string;
+  productId: string;
+  variantId: string;
   name: string;
   imageUrl?: string;
   sku?: string;
@@ -121,6 +121,8 @@ export interface SubOrder {
   providerId: string;
   shippingCost: number | string;
   shipmentStatus: ShipmentStatus;
+  rawStatus: ApiSubOrderStatus;
+  tracking?: string | null;
   trackingUrl?: string;
   items: OrderItem[];
 }
@@ -129,6 +131,8 @@ export interface Order {
   id: string;
   orderNumber: string;
   createdAt: string;
+  updatedAt?: string;
+  deliveredAt?: string | null;
   storeName: string;
   storeLogoUrl?: string;
   status: OrderStatus;

@@ -5,6 +5,8 @@ export const Role = {
 
 export type Role = typeof Role[keyof typeof Role];
 
+export type UserAccountStatus = 'active' | 'blocked' | 'paused' | 'pending';
+
 export interface User {
   id: string;
   email: string;
@@ -24,6 +26,7 @@ export interface User {
   mercadopagoId: string | null;
   cbu: string | null;
   isActive: boolean;
+  accountStatus?: UserAccountStatus;
   createdAt: string;
   updatedAt: string;
 }
@@ -36,6 +39,7 @@ export interface LoginResponse {
     firstName: string;
     lastName: string;
     role: Role | null;
+    accountStatus?: UserAccountStatus;
   };
 }
 
@@ -54,6 +58,7 @@ export interface RegisterPayload {
 export interface UpdateUserPayload {
   role?: Role;
 }
+
 export interface UpdateMeResponse {
   accessToken: string;
   user: {

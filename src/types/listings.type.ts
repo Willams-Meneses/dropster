@@ -16,4 +16,5 @@ export interface Listing {
   tags: string[];
   status: ListingStatus;
   variants: ListingVariant[];
+  moderationNote?: string | null;
 }

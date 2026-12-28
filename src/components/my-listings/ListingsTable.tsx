@@ -54,6 +54,13 @@ function buildColumns(
           imageUrl={row.imageUrl}
           tags={row.tags}
           statusConfig={LISTING_STATUS_CHIP[row.status]}
+          extra={
+            row.moderationNote ? (
+              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                Motivo: {row.moderationNote}
+              </Typography>
+            ) : undefined
+          }
         />
       ),
     },
