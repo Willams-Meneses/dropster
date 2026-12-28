@@ -7,26 +7,64 @@ interface BackendSelectedProduct {
   quantity?: number;
 }
 
+interface BackendReturnImage {
+  base64: string;
+  mimetype: string;
+}
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export const returnsService = {
   /**
    * POST /returns
-   * Strips frontend-only fields (`originalIndex`) before sending so the request
-   * matches `SelectedProductInputDto` on the backend.
+   * Construye un body estrictamente alineado a CreateReturnDto
+   * (NestJS ValidationPipe con forbidNonWhitelisted: true).
    */
   async createReturn(payload: CreateReturnPayload): Promise<ReturnRequest> {
-    const { selectedProducts, ...rest } = payload;
-
-    const normalizedSelected: BackendSelectedProduct[] = selectedProducts.map((p) => {
+    const normalizedSelected: BackendSelectedProduct[] = payload.selectedProducts.map((p) => {
       const out: BackendSelectedProduct = { variantId: p.variantId };
-      if (p.productId !== undefined) out.productId = p.productId;
-      if (p.quantity !== undefined) out.quantity = p.quantity;
+      if (typeof p.productId === 'string' && p.productId.trim().length > 0) {
+        out.productId = p.productId;
+      }
+      if (
+        typeof p.quantity === 'number' &&
+        Number.isInteger(p.quantity) &&
+        p.quantity >= 1
+      ) {
+        out.quantity = p.quantity;
+      }
       return out;
     });
 
+    const reason = (payload.reason ?? '').trim().slice(0, 200) || 'Devolución';
+    const explanation = (payload.explanation ?? '').trim() || reason;
+
     const body: Record<string, unknown> = {
-      ...rest,
+      orderId: payload.orderId,
+      returnScope: payload.returnScope,
+      reason,
+      explanation,
       selectedProducts: normalizedSelected,
     };
+
+    if (typeof payload.flowId === 'string' && UUID_REGEX.test(payload.flowId)) {
+      body.flowId = payload.flowId;
+    }
+
+    if (Array.isArray(payload.answers) && payload.answers.length > 0) {
+      body.answers = payload.answers;
+    }
+
+    if (Array.isArray(payload.images) && payload.images.length > 0) {
+      const validImages: BackendReturnImage[] = payload.images
+        .filter((img) => Boolean(img.base64) && Boolean(img.mimetype))
+        .slice(0, 5)
+        .map((img) => ({ base64: img.base64, mimetype: img.mimetype }));
+      if (validImages.length > 0) {
+        body.images = validImages;
+      }
+    }
 
     const { data } = await api.post<ReturnRequest>('/returns', body);
     return data;
@@ -34,7 +72,7 @@ export const returnsService = {
 
   /**
    * GET /returns/my-returns
-   * Normalizes both plain-array and `{ data }` response shapes.
+   * Normaliza tanto respuesta en array plano como `{ data: [...] }`.
    */
   async getMyReturns(): Promise<ReturnRequest[]> {
     const { data } = await api.get<ReturnRequest[] | { data: ReturnRequest[] }>(

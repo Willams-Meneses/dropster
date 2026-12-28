@@ -5,8 +5,7 @@ import type { ReturnForm } from '@/types/return.type';
 export const returnFormsService = {
   /**
    * GET /return-forms/active
-   * Returns the active flow for the authenticated user, or `null` cleanly when
-   * the backend responds 404 or with an empty payload.
+   * Devuelve el flujo activo para el usuario autenticado, o `null` si responde 404 / vacío.
    */
   async getActiveForm(): Promise<ReturnForm | null> {
     try {
