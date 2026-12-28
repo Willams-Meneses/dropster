@@ -22,8 +22,7 @@ const OrderDetailPage: React.FC = () => {
   const user = useAuthStore((s) => s.user);
   const [supportOpen, setSupportOpen] = useState(false);
 
-  // Only fetch the active form when the user is a DROPSHIPPER AND the order is
-  // an internal platform order (never Tiendanube).
+  // Solo consulta GET /return-forms/active si es DROPSHIPPER y la orden NO es Tiendanube.
   const enabled = Boolean(
     order &&
       user?.role === 'DROPSHIPPER' &&
@@ -32,7 +31,9 @@ const OrderDetailPage: React.FC = () => {
   const { form: activeForm } = useActiveReturnForm({ enabled });
 
   const canShowSupportFab = Boolean(
-    order && shouldShowSupportFab(order, user?.role, activeForm),
+    order &&
+      (order.channel || '').toLowerCase() !== 'tiendanube' &&
+      shouldShowSupportFab(order, user?.role, activeForm),
   );
 
   const handlePay = async () => {
@@ -106,7 +107,7 @@ const OrderDetailPage: React.FC = () => {
       </Box>
 
       {/* Floating support/return button — internal platform orders only, eligible only */}
-      {activeForm && canShowSupportFab && (
+      {activeForm && canShowSupportFab && !isTiendanube && (
         <Fab
           color="primary"
           aria-label="Soporte y devoluciones"
@@ -122,10 +123,8 @@ const OrderDetailPage: React.FC = () => {
         </Fab>
       )}
 
-      {/* Drawer mounts only while open. It survives refetch even if eligibility
-          flips to false after a successful submission, so the confirmation view
-          stays visible until the user closes it. */}
-      {activeForm && supportOpen && (
+      {/* Drawer mounts only while open. */}
+      {activeForm && supportOpen && !isTiendanube && (
         <SupportReturnDrawer
           order={order}
           form={activeForm}

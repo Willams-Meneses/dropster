@@ -52,7 +52,14 @@ import {
 } from '@/utils/imageUtils';
 import { formatPrice } from '@/utils/format.utils';
 
+// ─── Debug ───────────────────────────────────────────────────────────────────
+
+const LOG = '[ReturnDrawer]';
+
 // ─── Helpers ─────────────────────────────────────────────────────────────────
+
+const RETURN_INTENT_REGEX = /devol|devoluci[oó]n|return|reembolso|refund/i;
+const CANCEL_INTENT_REGEX = /cancel/i;
 
 function toReturnSelectedProduct(it: SelectableOrderItem): ReturnSelectedProduct {
   const unitPrice =
@@ -84,6 +91,19 @@ function extractErrorMessage(err: unknown): string {
     }
   }
   return 'No pudimos enviar la devolución. Intentá de nuevo.';
+}
+
+function getLatestSelectedOptionLabel(
+  answers: Record<string, ReturnStepAnswer>,
+  explicitLabel?: string,
+): string {
+  if (explicitLabel) return explicitLabel;
+  const values = Object.values(answers);
+  for (let i = values.length - 1; i >= 0; i -= 1) {
+    const opt = values[i].selectedOption;
+    if (opt && opt.trim().length > 0) return opt;
+  }
+  return '';
 }
 
 interface TerminalOutcome {
@@ -123,9 +143,66 @@ const SupportReturnDrawer: React.FC<SupportReturnDrawerProps> = ({
   const returnableItems = useMemo(() => getReturnableOrderItems(order), [order]);
   const initialStep = useMemo(() => getInitialStep(form, ctx), [form, ctx]);
 
-  // Parent conditionally mounts this component (`{supportOpen && <Drawer />}`),
-  // so these initializers run fresh every time the drawer opens. No effect-based
-  // reset is needed.
+  // Log inicial del form y contexto
+  useEffect(() => {
+    if (!open) return;
+    console.log(`${LOG} ── OPEN ─────────────────────────────────────`);
+    console.log(`${LOG} order:`, {
+      id: order.id,
+      channel: order.channel,
+      status: order.status,
+      subStatuses: order.subOrders.map((s) => s.rawStatus),
+    });
+    console.log(`${LOG} form:`, {
+      id: form.id,
+      name: form.name,
+      initialStepId: form.initialStepId,
+      returnWindowDays: form.returnWindowDays,
+      stepsCount: form.steps.length,
+    });
+    console.log(`${LOG} ctx:`, {
+      isWithinReturnWindow: ctx.isWithinReturnWindow,
+      wasDispatched: ctx.wasDispatched,
+      hasPrintedLabel: ctx.hasPrintedLabel,
+      hasReturnableItems: ctx.hasReturnableItems,
+      isDeliveredOrder: ctx.isDeliveredOrder,
+    });
+    console.log(
+      `${LOG} returnableItems (${returnableItems.length}):`,
+      returnableItems.map((it) => ({
+        originalIndex: it.originalIndex,
+        name: it.item.name,
+        variantId: it.item.variantId,
+        subOrderStatus: it.subOrderStatus,
+      })),
+    );
+    console.log(
+      `${LOG} initialStep resuelto:`,
+      initialStep
+        ? {
+            id: initialStep.id,
+            stepType: initialStep.stepType,
+            prompt: initialStep.prompt,
+            terminalAction: initialStep.terminalAction,
+            nextStepId: initialStep.nextStepId,
+          }
+        : null,
+    );
+    console.log(
+      `${LOG} TODOS LOS STEPS DEL FORM:`,
+      form.steps.map((s) => ({
+        id: s.id,
+        order: s.order,
+        enabled: s.enabled,
+        stepType: s.stepType,
+        visibilityCondition: s.visibilityCondition,
+        terminalAction: s.terminalAction,
+        nextStepId: s.nextStepId,
+        optionsCount: s.options?.length ?? 0,
+      })),
+    );
+  }, [open, order, form, ctx, returnableItems, initialStep]);
+
   const [historyStack, setHistoryStack] = useState<string[]>(() =>
     initialStep ? [initialStep.id] : [],
   );
@@ -135,18 +212,15 @@ const SupportReturnDrawer: React.FC<SupportReturnDrawerProps> = ({
   const [imagePreviews, setImagePreviews] = useState<ImagePreview[]>([]);
   const [terminalOutcome, setTerminalOutcome] = useState<TerminalOutcome | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const imagePreviewsRef = useRef<ImagePreview[]>([]);
 
-  // Keep the ref in sync with the latest imagePreviews (only needed by the
-  // unmount cleanup below). Effect body writes a ref — not state — so the
-  // react-hooks/set-state-in-effect rule is happy.
   useEffect(() => {
     imagePreviewsRef.current = imagePreviews;
   }, [imagePreviews]);
 
-  // Revoke any remaining object URLs on unmount.
   useEffect(() => {
     return () => {
       revokeImagePreviews(imagePreviewsRef.current);
@@ -158,36 +232,184 @@ const SupportReturnDrawer: React.FC<SupportReturnDrawerProps> = ({
     [form.steps, currentStepId],
   );
 
+  // Log cuando cambia el paso actual
+  useEffect(() => {
+    if (!open) return;
+    if (!currentStep) {
+      console.log(`${LOG} ⚠️ currentStep es undefined. currentStepId="${currentStepId}"`);
+      return;
+    }
+    console.log(`${LOG} ── STEP ACTUAL ──────────────────────────────`);
+    console.log(`${LOG} step:`, {
+      id: currentStep.id,
+      order: currentStep.order,
+      stepType: currentStep.stepType,
+      prompt: currentStep.prompt,
+      required: currentStep.required,
+      terminalAction: currentStep.terminalAction,
+      nextStepId: currentStep.nextStepId,
+    });
+    if (currentStep.stepType === 'options') {
+      const visible = getVisibleOptionsForStep(currentStep, ctx);
+      console.log(
+        `${LOG} opciones visibles (${visible.length}/${(currentStep.options ?? []).length}):`,
+        visible.map((o) => ({
+          id: o.id,
+          label: o.label,
+          terminalAction: o.terminalAction,
+          nextStepId: o.nextStepId,
+          visibilityCondition: o.visibilityCondition,
+        })),
+      );
+    }
+  }, [open, currentStep, currentStepId, ctx]);
+
+  // ── Helpers ────────────────────────────────────────────────────────────────
+
+  const isReturnIntent = (
+    answers: Record<string, ReturnStepAnswer>,
+    latestOptionLabel?: string,
+  ): boolean => {
+    const label = getLatestSelectedOptionLabel(answers, latestOptionLabel);
+    const labelIsCancel =
+      Boolean(label) &&
+      CANCEL_INTENT_REGEX.test(label) &&
+      !RETURN_INTENT_REGEX.test(label);
+
+    let result = false;
+
+    if (!labelIsCancel) {
+      if (selectedProducts.length > 0) result = true;
+      else {
+        const values = Object.values(answers);
+        if (values.some((a) => (a.selectedProducts?.length ?? 0) > 0)) {
+          result = true;
+        } else if (
+          values.some(
+            (a) => a.selectedOption && RETURN_INTENT_REGEX.test(a.selectedOption),
+          )
+        ) {
+          result = true;
+        } else if (label && RETURN_INTENT_REGEX.test(label)) {
+          result = true;
+        } else {
+          const hasProductSelectorStep = historyStack.some(
+            (sid) =>
+              form.steps.find((s) => s.id === sid)?.stepType === 'product_selector',
+          );
+          if (
+            hasProductSelectorStep &&
+            values.some((a) => a.stepType === 'product_selector')
+          ) {
+            result = true;
+          }
+        }
+      }
+    }
+
+    console.log(`${LOG} isReturnIntent ->`, {
+      result,
+      label,
+      labelIsCancel,
+      selectedProductsCount: selectedProducts.length,
+      answersKeys: Object.keys(answers),
+    });
+    return result;
+  };
+
   // ── Navigation ─────────────────────────────────────────────────────────────
 
   const goBack = () => {
+    console.log(`${LOG} goBack clicked. historyStack=`, historyStack);
     if (historyStack.length <= 1 || isSubmitting) return;
+    setErrorMessage(null);
     const newStack = historyStack.slice(0, -1);
     setHistoryStack(newStack);
     setCurrentStepId(newStack[newStack.length - 1]);
   };
 
-  const goToStep = (stepId: string) => {
+  const goToStep = (stepId: string | null | undefined): boolean => {
+    if (!stepId) {
+      console.log(`${LOG} goToStep("${stepId}") -> FALSE (empty stepId)`);
+      return false;
+    }
     const step = form.steps.find((s) => s.id === stepId);
-    if (!step || !step.enabled) return;
-    if (!isVisibilityConditionMet(step.visibilityCondition, ctx)) return;
+    if (!step) {
+      console.log(`${LOG} goToStep("${stepId}") -> FALSE (step not found in form.steps)`);
+      return false;
+    }
+    if (!step.enabled) {
+      console.log(`${LOG} goToStep("${stepId}") -> FALSE (step disabled)`);
+      return false;
+    }
+    const condMet = isVisibilityConditionMet(step.visibilityCondition, ctx);
+    if (!condMet) {
+      console.log(
+        `${LOG} goToStep("${stepId}") -> FALSE (visibilityCondition "${step.visibilityCondition}" no se cumple)`,
+      );
+      return false;
+    }
+    console.log(`${LOG} goToStep("${stepId}") -> TRUE (navegando)`);
     setHistoryStack((prev) => [...prev, stepId]);
     setCurrentStepId(stepId);
+    setErrorMessage(null);
+    return true;
   };
 
   const proceedWithAnswers = async (
     updatedAnswers: Record<string, ReturnStepAnswer>,
     terminalAction: FlowTerminalAction,
     nextStepId: string | null | undefined,
+    latestOptionLabel?: string,
   ) => {
+    console.log(`${LOG} ── proceedWithAnswers ───────────────────────`);
+    console.log(`${LOG} inputs:`, {
+      terminalAction,
+      nextStepId,
+      latestOptionLabel,
+      historyStack,
+    });
+
+    if (nextStepId) {
+      const navigated = goToStep(nextStepId);
+      if (navigated) {
+        console.log(`${LOG} → navegó a nextStepId="${nextStepId}"`);
+        return;
+      }
+      console.log(
+        `${LOG} ⚠️ nextStepId="${nextStepId}" NO navegó (falló goToStep), sigue al fallback`,
+      );
+    } else {
+      console.log(`${LOG} nextStepId vacío/null`);
+    }
+
+    if (terminalAction === 'create_refund') {
+      console.log(`${LOG} → terminalAction === 'create_refund' → submitReturn()`);
+      await submitReturn(updatedAnswers);
+      return;
+    }
+
+    const label = getLatestSelectedOptionLabel(updatedAnswers, latestOptionLabel);
+    const labelIsCancel =
+      CANCEL_INTENT_REGEX.test(label) && !RETURN_INTENT_REGEX.test(label);
+
+    if (!labelIsCancel && isReturnIntent(updatedAnswers, latestOptionLabel)) {
+      console.log(
+        `${LOG} → isReturnIntent=true y label no es cancel → submitReturn() (override terminalAction="${terminalAction}")`,
+      );
+      await submitReturn(updatedAnswers);
+      return;
+    }
+
     if (terminalAction !== 'none') {
+      console.log(
+        `${LOG} → executeTerminalAction("${terminalAction}") (NO submitReturn)`,
+      );
       await executeTerminalAction(terminalAction, updatedAnswers);
       return;
     }
-    if (nextStepId) {
-      goToStep(nextStepId);
-      return;
-    }
+
+    console.log(`${LOG} → fin de flujo sin acción terminal ("none")`);
     setTerminalOutcome({ action: 'none', message: 'Flujo finalizado.' });
   };
 
@@ -197,22 +419,27 @@ const SupportReturnDrawer: React.FC<SupportReturnDrawerProps> = ({
     action: FlowTerminalAction,
     answersSnapshot?: Record<string, ReturnStepAnswer>,
   ) => {
+    console.log(`${LOG} ── executeTerminalAction("${action}") ─────────`);
     switch (action) {
       case 'create_refund':
+        console.log(`${LOG} executeTerminalAction: create_refund → submitReturn()`);
         await submitReturn(answersSnapshot);
         return;
 
       case 'redirect_returns':
+        console.log(`${LOG} executeTerminalAction: redirect_returns`);
         onClose();
         navigate('/dashboard/devoluciones');
         return;
 
       case 'redirect_products':
+        console.log(`${LOG} executeTerminalAction: redirect_products`);
         onClose();
         navigate('/dashboard');
         return;
 
       case 'go_home': {
+        console.log(`${LOG} executeTerminalAction: go_home`);
         const step = getInitialStep(form, ctx);
         setHistoryStack(step ? [step.id] : []);
         setCurrentStepId(step?.id ?? '');
@@ -223,12 +450,16 @@ const SupportReturnDrawer: React.FC<SupportReturnDrawerProps> = ({
           return [];
         });
         setTerminalOutcome(null);
+        setErrorMessage(null);
         return;
       }
 
       case 'cancel_order':
       case 'submit_shipping_fix':
       case 'submit_problem': {
+        console.log(
+          `${LOG} ⚠️ executeTerminalAction: "${action}" → mostrando mensaje informativo (NO POST /returns)`,
+        );
         const message =
           action === 'cancel_order'
             ? 'Tu solicitud de cancelación fue registrada. Un representante se pondrá en contacto a la brevedad.'
@@ -241,74 +472,122 @@ const SupportReturnDrawer: React.FC<SupportReturnDrawerProps> = ({
 
       case 'none':
       default:
+        console.log(`${LOG} executeTerminalAction: none/default`);
         setTerminalOutcome({ action: 'none', message: 'Flujo finalizado.' });
         return;
     }
   };
 
+  // ── Submit POST /returns ───────────────────────────────────────────────────
+
   const submitReturn = async (answersOverride?: Record<string, ReturnStepAnswer>) => {
+    console.log(`${LOG} ── submitReturn() INICIADO ─────────────────`);
+    if (isSubmitting) {
+      console.log(`${LOG} submitReturn abortado: isSubmitting=true`);
+      return;
+    }
+    setErrorMessage(null);
+
+    if ((order.channel || '').toLowerCase() === 'tiendanube') {
+      console.log(`${LOG} submitReturn abortado: orden Tiendanube`);
+      const msg = 'Las órdenes de Tiendanube no admiten devoluciones en Dropster.';
+      setErrorMessage(msg);
+      enqueueSnackbar(msg, { variant: 'error' });
+      return;
+    }
+
+    const effectiveAnswers = answersOverride ?? answersMap;
+    const answerValues = Object.values(effectiveAnswers);
+
+    const optionsAnswer = answerValues.find(
+      (a) => a.stepType === 'options' && typeof a.selectedOption === 'string',
+    );
+    const chosenAll = answerValues.some(
+      (a) => a.stepType === 'options' && /\btodos?\b/i.test(a.selectedOption ?? ''),
+    );
+
+    const productsFromAnswers = answerValues.flatMap((a) => a.selectedProducts ?? []);
+
+    const finalSelected: ReturnSelectedProduct[] =
+      selectedProducts.length > 0
+        ? selectedProducts
+        : productsFromAnswers.length > 0
+          ? productsFromAnswers
+          : chosenAll || isReturnIntent(effectiveAnswers)
+            ? returnableItems.map(toReturnSelectedProduct)
+            : [];
+
+    console.log(`${LOG} submitReturn: productos finales=`, {
+      selectedProductsState: selectedProducts.length,
+      productsFromAnswers: productsFromAnswers.length,
+      chosenAll,
+      finalSelectedLength: finalSelected.length,
+      returnableItemsLength: returnableItems.length,
+    });
+
+    if (finalSelected.length === 0) {
+      console.log(`${LOG} ⚠️ submitReturn abortado: finalSelected.length === 0`);
+      const msg = 'Seleccioná al menos un producto para devolver.';
+      setErrorMessage(msg);
+      enqueueSnackbar(msg, { variant: 'warning' });
+      return;
+    }
+
+    const reason = (optionsAnswer?.selectedOption?.trim() || 'Devolución').slice(0, 200);
+
+    const textAnswer = answerValues.find(
+      (a) =>
+        (a.stepType === 'long_text' || a.stepType === 'short_text') &&
+        typeof a.textValue === 'string' &&
+        a.textValue.trim().length > 0,
+    );
+    const explanation = textAnswer?.textValue?.trim() || reason;
+
+    const returnScope: ReturnScope =
+      finalSelected.length === returnableItems.length
+        ? 'all_products'
+        : 'partial_products';
+
+    const orderedAnswers: ReturnStepAnswer[] = historyStack
+      .map((stepId) => effectiveAnswers[stepId])
+      .filter((a): a is ReturnStepAnswer => Boolean(a));
+
+    const historySet = new Set(historyStack);
+    for (const [stepId, ans] of Object.entries(effectiveAnswers)) {
+      if (!historySet.has(stepId) && ans) {
+        orderedAnswers.push(ans);
+      }
+    }
+
+    const selectedProductsPayload: CreateReturnProductPayload[] = finalSelected.map(
+      (p) => ({
+        variantId: p.variantId,
+        productId: p.productId || undefined,
+        quantity: p.quantity,
+        originalIndex: p.originalIndex,
+      }),
+    );
+
+    const payload: CreateReturnPayload = {
+      orderId: order.id,
+      flowId: form.id,
+      returnScope,
+      reason,
+      explanation,
+      selectedProducts: selectedProductsPayload,
+      answers: orderedAnswers,
+      images: imagePreviews.slice(0, 5).map((p) => ({
+        base64: p.base64,
+        mimetype: p.mimetype,
+      })),
+    };
+
+    console.log(`${LOG} 🚀 POST /returns payload:`, payload);
+
     setIsSubmitting(true);
     try {
-      const effectiveAnswers = answersOverride ?? answersMap;
-      const answerValues = Object.values(effectiveAnswers);
-
-      const optionsAnswer = answerValues.find(
-        (a) => a.stepType === 'options' && typeof a.selectedOption === 'string',
-      );
-      const reason = optionsAnswer?.selectedOption ?? 'Devolución';
-
-      const textAnswer = answerValues.find(
-        (a) =>
-          (a.stepType === 'long_text' || a.stepType === 'short_text') &&
-          typeof a.textValue === 'string' &&
-          a.textValue.length > 0,
-      );
-      const explanation = textAnswer?.textValue ?? reason;
-
-      const chosenAll = optionsAnswer
-        ? /\btodos?\b/i.test(optionsAnswer.selectedOption ?? '')
-        : false;
-
-      const finalSelected: ReturnSelectedProduct[] = chosenAll
-        ? returnableItems.map(toReturnSelectedProduct)
-        : selectedProducts.length > 0
-          ? selectedProducts
-          : returnableItems.map(toReturnSelectedProduct);
-
-      const returnScope: ReturnScope =
-        finalSelected.length === returnableItems.length
-          ? 'all_products'
-          : 'partial_products';
-
-      const orderedAnswers: ReturnStepAnswer[] = historyStack
-        .map((stepId) => effectiveAnswers[stepId])
-        .filter((a): a is ReturnStepAnswer => Boolean(a));
-
-      const selectedProductsPayload: CreateReturnProductPayload[] = finalSelected.map(
-        (p) => ({
-          variantId: p.variantId,
-          productId: p.productId || undefined,
-          quantity: p.quantity,
-          originalIndex: p.originalIndex,
-        }),
-      );
-
-      const payload: CreateReturnPayload = {
-        orderId: order.id,
-        flowId: form.id,
-        returnScope,
-        reason,
-        explanation,
-        selectedProducts: selectedProductsPayload,
-        answers: orderedAnswers,
-        images: imagePreviews.map((p) => ({
-          base64: p.base64,
-          mimetype: p.mimetype,
-        })),
-      };
-
       const created = await returnsService.createReturn(payload);
-
+      console.log(`${LOG} ✅ POST /returns OK:`, created);
       enqueueSnackbar('Devolución enviada con éxito.', { variant: 'success' });
       setTerminalOutcome({
         action: 'create_refund',
@@ -318,7 +597,10 @@ const SupportReturnDrawer: React.FC<SupportReturnDrawerProps> = ({
       });
       onSuccess();
     } catch (err) {
-      enqueueSnackbar(extractErrorMessage(err), { variant: 'error' });
+      const msg = extractErrorMessage(err);
+      console.error(`${LOG} ❌ POST /returns ERROR:`, err, msg);
+      setErrorMessage(msg);
+      enqueueSnackbar(msg, { variant: 'error' });
     } finally {
       setIsSubmitting(false);
     }
@@ -327,7 +609,24 @@ const SupportReturnDrawer: React.FC<SupportReturnDrawerProps> = ({
   // ── Step handlers ──────────────────────────────────────────────────────────
 
   const handleOptionClick = (option: FlowOption) => {
-    if (!currentStep) return;
+    console.log(`${LOG} 🖱️ handleOptionClick`);
+    console.log(`${LOG} clicked option:`, {
+      id: option.id,
+      label: option.label,
+      terminalAction: option.terminalAction,
+      nextStepId: option.nextStepId,
+      visibilityCondition: option.visibilityCondition,
+    });
+    console.log(`${LOG} currentStep:`, {
+      id: currentStep?.id,
+      stepType: currentStep?.stepType,
+      terminalAction: currentStep?.terminalAction,
+      nextStepId: currentStep?.nextStepId,
+    });
+
+    if (!currentStep || isSubmitting) return;
+    setErrorMessage(null);
+
     const answer: ReturnStepAnswer = {
       stepId: currentStep.id,
       prompt: currentStep.prompt,
@@ -336,14 +635,25 @@ const SupportReturnDrawer: React.FC<SupportReturnDrawerProps> = ({
     };
     const updated = { ...answersMap, [currentStep.id]: answer };
     setAnswersMap(updated);
-    const nextId = option.nextStepId ?? currentStep.nextStepId ?? null;
-    void proceedWithAnswers(updated, option.terminalAction, nextId);
+
+    const effectiveAction: FlowTerminalAction =
+      option.terminalAction && option.terminalAction !== 'none'
+        ? option.terminalAction
+        : (currentStep.terminalAction ?? 'none');
+
+    const nextId =
+      option.nextStepId !== undefined
+        ? option.nextStepId
+        : (currentStep.nextStepId ?? null);
+
+    console.log(`${LOG} effectiveAction="${effectiveAction}", nextId="${nextId}"`);
+
+    void proceedWithAnswers(updated, effectiveAction, nextId, option.label);
   };
 
-  // Text inputs are controlled directly by `answersMap` — updating on every
-  // keystroke. This removes the local `textInput` state + sync effect entirely.
   const handleTextChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!currentStep) return;
+    setErrorMessage(null);
     const value = e.target.value;
     setAnswersMap((prev) => ({
       ...prev,
@@ -357,13 +667,20 @@ const SupportReturnDrawer: React.FC<SupportReturnDrawerProps> = ({
   };
 
   const handleTextContinue = () => {
-    if (!currentStep) return;
+    console.log(`${LOG} 🖱️ handleTextContinue`, {
+      stepId: currentStep?.id,
+      terminalAction: currentStep?.terminalAction,
+      nextStepId: currentStep?.nextStepId,
+    });
+    if (!currentStep || isSubmitting) return;
     const value = answersMap[currentStep.id]?.textValue ?? '';
     if (currentStep.required && !value.trim()) {
-      enqueueSnackbar('Completá este campo para continuar.', { variant: 'warning' });
+      const msg = 'Completá este campo para continuar.';
+      setErrorMessage(msg);
+      enqueueSnackbar(msg, { variant: 'warning' });
       return;
     }
-    // Answer already in answersMap (committed on keystrokes); just advance.
+    setErrorMessage(null);
     void proceedWithAnswers(
       answersMap,
       currentStep.terminalAction ?? 'none',
@@ -371,9 +688,9 @@ const SupportReturnDrawer: React.FC<SupportReturnDrawerProps> = ({
     );
   };
 
-  // Same pattern for multiple_choice — controlled directly from `answersMap`.
   const handleMultipleChoiceToggle = (label: string, checked: boolean) => {
-    if (!currentStep) return;
+    if (!currentStep || isSubmitting) return;
+    setErrorMessage(null);
     setAnswersMap((prev) => {
       const currentSelected = prev[currentStep.id]?.selectedOptions ?? [];
       const next = checked
@@ -392,12 +709,20 @@ const SupportReturnDrawer: React.FC<SupportReturnDrawerProps> = ({
   };
 
   const handleMultipleChoiceContinue = () => {
-    if (!currentStep) return;
+    console.log(`${LOG} 🖱️ handleMultipleChoiceContinue`, {
+      stepId: currentStep?.id,
+      terminalAction: currentStep?.terminalAction,
+      nextStepId: currentStep?.nextStepId,
+    });
+    if (!currentStep || isSubmitting) return;
     const selected = answersMap[currentStep.id]?.selectedOptions ?? [];
     if (currentStep.required && selected.length === 0) {
-      enqueueSnackbar('Seleccioná al menos una opción.', { variant: 'warning' });
+      const msg = 'Seleccioná al menos una opción.';
+      setErrorMessage(msg);
+      enqueueSnackbar(msg, { variant: 'warning' });
       return;
     }
+    setErrorMessage(null);
     void proceedWithAnswers(
       answersMap,
       currentStep.terminalAction ?? 'none',
@@ -407,6 +732,7 @@ const SupportReturnDrawer: React.FC<SupportReturnDrawerProps> = ({
 
   const toggleProduct = (it: SelectableOrderItem) => {
     if (isSubmitting) return;
+    setErrorMessage(null);
     setSelectedProducts((prev) => {
       const exists = prev.find((p) => p.originalIndex === it.originalIndex);
       if (exists) return prev.filter((p) => p.originalIndex !== it.originalIndex);
@@ -423,15 +749,21 @@ const SupportReturnDrawer: React.FC<SupportReturnDrawerProps> = ({
   };
 
   const handleProductSelectorContinue = () => {
-    if (!currentStep) return;
+    console.log(`${LOG} 🖱️ handleProductSelectorContinue`, {
+      stepId: currentStep?.id,
+      terminalAction: currentStep?.terminalAction,
+      nextStepId: currentStep?.nextStepId,
+      selectedProductsCount: selectedProducts.length,
+    });
+    if (!currentStep || isSubmitting) return;
     const min = currentStep.productSelectorConfig?.minSelected ?? 1;
     if (selectedProducts.length < min) {
-      enqueueSnackbar(
-        `Seleccioná al menos ${min} producto${min > 1 ? 's' : ''}.`,
-        { variant: 'warning' },
-      );
+      const msg = `Seleccioná al menos ${min} producto${min > 1 ? 's' : ''}.`;
+      setErrorMessage(msg);
+      enqueueSnackbar(msg, { variant: 'warning' });
       return;
     }
+    setErrorMessage(null);
     const answer: ReturnStepAnswer = {
       stepId: currentStep.id,
       prompt: currentStep.prompt,
@@ -454,16 +786,21 @@ const SupportReturnDrawer: React.FC<SupportReturnDrawerProps> = ({
     const maxImages = currentStep?.imageConfig?.maxImages ?? 5;
     const remaining = maxImages - imagePreviews.length;
     if (remaining <= 0) {
-      enqueueSnackbar(`Máximo ${maxImages} imágenes permitidas.`, { variant: 'warning' });
+      const msg = `Máximo ${maxImages} imágenes permitidas.`;
+      setErrorMessage(msg);
+      enqueueSnackbar(msg, { variant: 'warning' });
       return;
     }
 
     const toAdd = files.slice(0, remaining);
     try {
+      setErrorMessage(null);
       const previews = await filesToImagePreviews(toAdd);
       setImagePreviews((prev) => [...prev, ...previews]);
     } catch {
-      enqueueSnackbar('No pudimos leer las imágenes.', { variant: 'error' });
+      const msg = 'No pudimos leer las imágenes.';
+      setErrorMessage(msg);
+      enqueueSnackbar(msg, { variant: 'error' });
     } finally {
       if (fileInputRef.current) fileInputRef.current.value = '';
     }
@@ -478,15 +815,21 @@ const SupportReturnDrawer: React.FC<SupportReturnDrawerProps> = ({
   };
 
   const handleImageContinue = () => {
-    if (!currentStep) return;
+    console.log(`${LOG} 🖱️ handleImageContinue`, {
+      stepId: currentStep?.id,
+      terminalAction: currentStep?.terminalAction,
+      nextStepId: currentStep?.nextStepId,
+      imagePreviewsCount: imagePreviews.length,
+    });
+    if (!currentStep || isSubmitting) return;
     const cfg = currentStep.imageConfig;
     if (cfg?.required && imagePreviews.length < cfg.minImages) {
-      enqueueSnackbar(
-        `Subí al menos ${cfg.minImages} imagen${cfg.minImages > 1 ? 'es' : ''}.`,
-        { variant: 'warning' },
-      );
+      const msg = `Subí al menos ${cfg.minImages} imagen${cfg.minImages > 1 ? 'es' : ''}.`;
+      setErrorMessage(msg);
+      enqueueSnackbar(msg, { variant: 'warning' });
       return;
     }
+    setErrorMessage(null);
     const answer: ReturnStepAnswer = {
       stepId: currentStep.id,
       prompt: currentStep.prompt,
@@ -503,8 +846,25 @@ const SupportReturnDrawer: React.FC<SupportReturnDrawerProps> = ({
   };
 
   const handleInfoContinue = () => {
-    if (!currentStep) return;
-    void executeTerminalAction(currentStep.terminalAction ?? 'none');
+    console.log(`${LOG} 🖱️ handleInfoContinue`, {
+      stepId: currentStep?.id,
+      terminalAction: currentStep?.terminalAction,
+      nextStepId: currentStep?.nextStepId,
+    });
+    if (!currentStep || isSubmitting) return;
+    setErrorMessage(null);
+    const answer: ReturnStepAnswer = {
+      stepId: currentStep.id,
+      prompt: currentStep.prompt,
+      stepType: currentStep.stepType,
+    };
+    const updated = { ...answersMap, [currentStep.id]: answer };
+    setAnswersMap(updated);
+    void proceedWithAnswers(
+      updated,
+      currentStep.terminalAction ?? 'none',
+      currentStep.nextStepId,
+    );
   };
 
   // ── Render helpers ─────────────────────────────────────────────────────────
@@ -761,15 +1121,29 @@ const SupportReturnDrawer: React.FC<SupportReturnDrawerProps> = ({
               ? handleInfoContinue
               : handleTextContinue;
 
+    const willSubmit =
+      step.terminalAction === 'create_refund' ||
+      (!step.nextStepId && isReturnIntent(answersMap));
+
     return (
       <Button
         variant="contained"
         onClick={onClick}
         disabled={isSubmitting}
-        endIcon={<SendIcon />}
+        endIcon={
+          isSubmitting ? (
+            <CircularProgress size={18} color="inherit" />
+          ) : (
+            <SendIcon />
+          )
+        }
         fullWidth
       >
-        Continuar
+        {isSubmitting
+          ? 'Enviando...'
+          : willSubmit
+            ? 'Enviar devolución'
+            : 'Continuar'}
       </Button>
     );
   };
@@ -807,34 +1181,47 @@ const SupportReturnDrawer: React.FC<SupportReturnDrawerProps> = ({
           </Box>
 
           {terminalOutcome.createdReturn && (
-            <Box
-              sx={{
-                bgcolor: colors.neutral[100],
-                borderRadius: 2,
-                p: 2,
-              }}
-            >
-              <Stack spacing={1}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <Typography variant="body2" color="text.secondary">
-                    Código
-                  </Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                    {terminalOutcome.createdReturn.requestCode}
-                  </Typography>
-                </Box>
-                {terminalOutcome.shippingDeadlineDays !== undefined && (
+            <>
+              <Box
+                sx={{
+                  bgcolor: colors.neutral[100],
+                  borderRadius: 2,
+                  p: 2,
+                }}
+              >
+                <Stack spacing={1}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
                     <Typography variant="body2" color="text.secondary">
-                      Plazo para despachar
+                      Código
                     </Typography>
                     <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                      {terminalOutcome.shippingDeadlineDays} días hábiles
+                      {terminalOutcome.createdReturn.requestCode}
                     </Typography>
                   </Box>
-                )}
-              </Stack>
-            </Box>
+                  {terminalOutcome.shippingDeadlineDays !== undefined && (
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <Typography variant="body2" color="text.secondary">
+                        Plazo para despachar
+                      </Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                        {terminalOutcome.shippingDeadlineDays} días hábiles
+                      </Typography>
+                    </Box>
+                  )}
+                </Stack>
+              </Box>
+
+              <Button
+                variant="outlined"
+                fullWidth
+                onClick={() => {
+                  onClose();
+                  navigate('/dashboard/devoluciones');
+                }}
+              >
+                Ver mis devoluciones
+              </Button>
+            </>
           )}
         </Stack>
       );
@@ -854,15 +1241,15 @@ const SupportReturnDrawer: React.FC<SupportReturnDrawerProps> = ({
           {currentStep.prompt}
         </Typography>
 
+        {errorMessage && (
+          <Alert severity="error" onClose={() => setErrorMessage(null)}>
+            {errorMessage}
+          </Alert>
+        )}
+
         {renderStepBody(currentStep)}
 
-        {isSubmitting ? (
-          <Box sx={{ display: 'flex', justifyContent: 'center', py: 1 }}>
-            <CircularProgress size={24} />
-          </Box>
-        ) : (
-          renderStepFooter(currentStep)
-        )}
+        {renderStepFooter(currentStep)}
       </Stack>
     );
   };
