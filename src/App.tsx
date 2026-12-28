@@ -23,6 +23,7 @@ import SaleDetailPage from './pages/SaleDetailPage';
 import PersonalInfoPage from './pages/PersonalInfoPage';
 import MyProfilePage from './pages/MyProfilePage'
 import BusinessAddressPage from './pages/BusinessAddressPage';
+import ReturnsPage from './pages/ReturnsPage';
 
 // Rutas públicas que no necesitan token
 const PUBLIC_ROUTES = ['/login', '/register', '/forgot-password'];
@@ -81,6 +82,7 @@ function App() {
             <Route path='products/:id' element={<ProductDetailPage />} />
             <Route path='orders' element={<OrdersPage />} />
             <Route path='orders/:id' element={<OrderDetailPage />} />
+            <Route path="devoluciones" element={<ReturnsPage />} />
             <Route path='my-sales' element={<MySalesPage />} />
             <Route path='my-sales/:id' element={<SaleDetailPage />} />
             <Route path='my-profile' element={<MyProfilePage />} />
