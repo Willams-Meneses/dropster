@@ -1,15 +1,14 @@
-import ProductCarousel from "@/components/products/ProductCarousel";
-import { ErrorMessage } from "@/components/ui/ErrorMessage";
-import { LoadingScreen } from "@/components/ui/LoadingScreen";
-import { useProducts } from "@/hooks/useProducts";
-import { mockProducts } from "@/utils/mocks/Products";
-import { useMediaQuery, useTheme } from "@mui/material";
+import ProductCarousel from '@/components/products/ProductCarousel';
+import { ErrorMessage } from '@/components/ui/ErrorMessage';
+import { LoadingScreen } from '@/components/ui/LoadingScreen';
+import { useProducts } from '@/hooks/useProducts';
+import { mockProducts } from '@/utils/mocks/Products';
+import { Box, useMediaQuery, useTheme } from '@mui/material';
 
 const ProductsPage = () => {
   const USE_MOCK = false;
   const { products: apiProducts, isLoading: apiLoading, error: apiError } = useProducts();
 
-  // Si usamos mock, los datos vienen de acá
   const mockData = {
     products: mockProducts,
     isLoading: false,
@@ -19,7 +18,6 @@ const ProductsPage = () => {
   const products = USE_MOCK ? mockData.products : apiProducts;
   const isLoading = USE_MOCK ? false : apiLoading;
   const error = USE_MOCK ? null : apiError;
-
 
   const theme = useTheme();
   const isXl = useMediaQuery(theme.breakpoints.up('xl'));
@@ -43,12 +41,14 @@ const ProductsPage = () => {
   }
 
   return (
-    <ProductCarousel
-      title="Nuevos Ingresos"
-      products={products.slice(1)}
-      highlightedProduct={products[0]}
-      visibleCount={count}
-    />
+    <Box sx={{ py: { xs: 1, md: 2 } }}>
+      <ProductCarousel
+        title="Nuevos Ingresos"
+        products={products.slice(1)}
+        highlightedProduct={products[0]}
+        visibleCount={count}
+      />
+    </Box>
   );
 };
 

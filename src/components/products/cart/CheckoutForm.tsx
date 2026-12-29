@@ -9,29 +9,49 @@ interface CheckoutFormProps {
   onClearAddress?: () => void;
 }
 
-export const CheckoutForm = ({ control, errors, isBuyStock, onClearAddress }: CheckoutFormProps) => {
+export const CheckoutForm = ({
+  control,
+  errors,
+  isBuyStock,
+  onClearAddress,
+}: CheckoutFormProps) => {
   return (
     <Box>
-      <Typography variant="h3" sx={{ mb: 2 }}>Datos de envío</Typography>
+      <Typography variant="h3" sx={{ mb: 2 }}>
+        Datos de envío
+      </Typography>
 
       {isBuyStock && (
         <Alert severity="info" sx={{ mb: 3 }} variant="outlined">
           <Typography variant="caption" sx={{ display: 'block', fontWeight: 600, mb: 0.5 }}>
             Dirección de recepción de mercadería
           </Typography>
-          Esta dirección se usará para enviarte el stock que vas a revender en Tiendanube. El stock quedará reservado y listo para publicar una vez que lo recibas.
+          Esta dirección se usará para enviarte el stock que vas a revender en Tiendanube. El stock
+          quedará reservado y listo para publicar una vez que lo recibas.
           {onClearAddress && (
             <Box sx={{ mt: 1 }}>
-              <Button size="small" onClick={onClearAddress} sx={{ p: 0, minWidth: 'auto', textTransform: 'none', fontWeight: 'bold' }}>
+              <Button
+                size="small"
+                onClick={onClearAddress}
+                sx={{
+                  p: 0,
+                  minWidth: 'auto',
+                  textTransform: 'none',
+                  fontWeight: 'bold',
+                }}
+              >
                 Usar otra dirección
               </Button>
             </Box>
           )}
         </Alert>
       )}
-      <Typography variant="subtitle1" sx={{ mb: 1.5, color: 'text.primary' }}>¿Quién recibe?</Typography>
+
+      <Typography variant="subtitle1" sx={{ mb: 1.5, color: 'text.primary' }}>
+        ¿Quién recibe?
+      </Typography>
       <Grid container spacing={1.5} sx={{ mb: 2 }}>
-        <Grid size={{ xs: 6 }}>
+        <Grid size={{ xs: 12, sm: 6 }}>
           <Controller
             name="firstName"
             control={control}
@@ -46,7 +66,7 @@ export const CheckoutForm = ({ control, errors, isBuyStock, onClearAddress }: Ch
             )}
           />
         </Grid>
-        <Grid size={{ xs: 6 }}>
+        <Grid size={{ xs: 12, sm: 6 }}>
           <Controller
             name="lastName"
             control={control}
@@ -93,7 +113,9 @@ export const CheckoutForm = ({ control, errors, isBuyStock, onClearAddress }: Ch
         )}
       />
 
-      <Typography variant="subtitle1" sx={{ mb: 1.5, color: 'text.primary' }}>Dirección</Typography>
+      <Typography variant="subtitle1" sx={{ mb: 1.5, color: 'text.primary' }}>
+        Dirección
+      </Typography>
       <Controller
         name="street"
         control={control}
@@ -125,7 +147,7 @@ export const CheckoutForm = ({ control, errors, isBuyStock, onClearAddress }: Ch
       />
 
       <Grid container spacing={1.5} sx={{ mb: 1.5 }}>
-        <Grid size={{ xs: 6 }}>
+        <Grid size={{ xs: 12, sm: 6 }}>
           <Controller
             name="province"
             control={control}
@@ -146,7 +168,7 @@ export const CheckoutForm = ({ control, errors, isBuyStock, onClearAddress }: Ch
             )}
           />
         </Grid>
-        <Grid size={{ xs: 6 }}>
+        <Grid size={{ xs: 12, sm: 6 }}>
           <Controller
             name="city"
             control={control}
@@ -164,7 +186,7 @@ export const CheckoutForm = ({ control, errors, isBuyStock, onClearAddress }: Ch
       </Grid>
 
       <Grid container spacing={1.5} sx={{ mb: 2 }}>
-        <Grid size={{ xs: 6 }}>
+        <Grid size={{ xs: 12, sm: 6 }}>
           <Controller
             name="postalCode"
             control={control}
@@ -179,7 +201,7 @@ export const CheckoutForm = ({ control, errors, isBuyStock, onClearAddress }: Ch
             )}
           />
         </Grid>
-        <Grid size={{ xs: 6 }}>
+        <Grid size={{ xs: 12, sm: 6 }}>
           <Controller
             name="country"
             control={control}
