@@ -4,6 +4,8 @@ import {
   Button,
   Collapse,
   Divider,
+  Drawer,
+  IconButton,
   List,
   ListItemButton,
   ListItemIcon,
@@ -15,12 +17,13 @@ import {
   ExpandMore,
   GridView,
   AccountCircle,
+  Close as CloseIcon,
 } from '@mui/icons-material';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/store/auth.store';
 import { colors } from '@/theme/palette';
 import starImg from '@/assets/svg/star-dashboard.svg';
-import timerCheckImg from '@/assets/svg/timer-check-dashboard.svg'
+import timerCheckImg from '@/assets/svg/timer-check-dashboard.svg';
 import { Role } from '@/types/auth.types';
 import { ShopIcon } from '../icons/ShopIcon';
 import { ChartIcon } from '../icons/ChartIcon';
@@ -45,33 +48,38 @@ interface NavSection {
 const NAV_DROPSHIPPER: NavSection = {
   section: 'Dropshipper',
   items: [
-    { label: 'Mis tiendas', path: '/dashboard/my-stores', icon: <ShopIcon size={15} color='currentColor' /> },
-    { label: 'Pedidos', path: '/dashboard/orders', icon: <OrdersIcon size={15} color='currentColor' /> },
-    { label: 'Devoluciones', path: '/dashboard/devoluciones', icon: <RefundIcon size={15} color='currentColor' /> },
+    { label: 'Mis tiendas', path: '/dashboard/my-stores', icon: <ShopIcon size={15} color="currentColor" /> },
+    { label: 'Pedidos', path: '/dashboard/orders', icon: <OrdersIcon size={15} color="currentColor" /> },
+    { label: 'Devoluciones', path: '/dashboard/devoluciones', icon: <RefundIcon size={15} color="currentColor" /> },
   ],
 };
 
 const NAV_PROVIDER: NavSection = {
   section: 'Proveedor',
   items: [
-    { label: 'Mis publicaciones', path: '/dashboard/my-listings', icon: <PublishIcon size={15} color='currentColor' /> },
-    { label: 'Resumen', path: '/dashboard/resumen', icon: <ChartIcon size={15} color='currentColor' /> },
-    { label: 'Mis ventas', path: '/dashboard/my-sales', icon: <CashRegisterIcon size={15} color='currentColor' /> },
+    { label: 'Mis publicaciones', path: '/dashboard/my-listings', icon: <PublishIcon size={15} color="currentColor" /> },
+    { label: 'Resumen', path: '/dashboard/resumen', icon: <ChartIcon size={15} color="currentColor" /> },
+    { label: 'Mis ventas', path: '/dashboard/my-sales', icon: <CashRegisterIcon size={15} color="currentColor" /> },
   ],
 };
 
-const Sidebar = () => {
+interface SidebarContentProps {
+  onNavigate?: () => void;
+  isMobile?: boolean;
+}
+
+const SidebarContent = ({ onNavigate, isMobile = false }: SidebarContentProps) => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
 
-  const nav: NavSection[] = user?.role === Role.DROPSHIPPER
-    ? [NAV_DROPSHIPPER]
-    : user?.role === Role.PROVIDER
-      ? [NAV_PROVIDER]
-      : [];
+  const nav: NavSection[] =
+    user?.role === Role.DROPSHIPPER
+      ? [NAV_DROPSHIPPER]
+      : user?.role === Role.PROVIDER
+        ? [NAV_PROVIDER]
+        : [];
 
-  // Todas las secciones abiertas por defecto
   const [openSections, setOpenSections] = useState<Record<string, boolean>>(
     Object.fromEntries(nav.map((s) => [s.section, true])),
   );
@@ -82,27 +90,39 @@ const Sidebar = () => {
 
   const isActive = (path: string) => pathname === path;
 
+  const handleNavigate = (path: string) => {
+    void navigate(path);
+    onNavigate?.();
+  };
+
   return (
     <Box
       component="nav"
       sx={{
-        width: SIDEBAR_WIDTH,
+        width: isMobile ? '100%' : SIDEBAR_WIDTH,
         height: '100%',
         backgroundColor: colors.white,
-        borderRadius: 3,
+        borderRadius: isMobile ? 0 : 3,
         display: 'flex',
         flexDirection: 'column',
-        position: 'fixed',
-        top: 8,
-        left: 8,
-        bottom: 0,
+        position: isMobile ? 'static' : 'fixed',
+        ...(isMobile ? {} : { top: 8, left: 8, bottom: 8 }),
         overflowY: 'auto',
         zIndex: 200,
-        px: 2
+        px: 2,
       }}
     >
-      {/* Logo */}
-      <Box sx={{ px: 3, pt: 3, pb: 2 }}>
+      {/* Logo row */}
+      <Box
+        sx={{
+          px: 3,
+          pt: 3,
+          pb: 2,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}
+      >
         <Typography
           sx={{
             fontSize: '20px',
@@ -114,11 +134,27 @@ const Sidebar = () => {
         >
           DROPPERS
         </Typography>
+        {isMobile && (
+          <IconButton onClick={onNavigate} size="small" aria-label="Cerrar menú">
+            <CloseIcon fontSize="small" sx={{ color: colors.content.heading }} />
+          </IconButton>
+        )}
       </Box>
 
       {/* User card */}
-      <Box sx={{ px: 2, py: 3, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5, borderRadius: '16px', border: '0.5px solid', borderColor: 'divider' }}>
-        {/* Avatar — reemplazá con img cuando tengas el asset */}
+      <Box
+        sx={{
+          px: 2,
+          py: 3,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: 0.5,
+          borderRadius: '16px',
+          border: '0.5px solid',
+          borderColor: 'divider',
+        }}
+      >
         <Box
           sx={{
             width: 72,
@@ -135,7 +171,6 @@ const Sidebar = () => {
         </Box>
 
         <Typography variant="caption" sx={{ color: colors.content.muted }}>
-          {/* número de proveedor — reemplazá con dato real */}
           0987654322
         </Typography>
 
@@ -147,11 +182,23 @@ const Sidebar = () => {
           {user?.email}
         </Typography>
 
-        {/* Stats */}
         <Box sx={{ mt: 1.5, width: '100%', display: 'flex', flexDirection: 'column', gap: 0.75 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: '2px', mr: 2 }}>
-            <Typography variant="caption" sx={{ color: colors.content.muted, display: 'flex', alignItems: 'center' }}>
-              <Box component="span" sx={{ mr: '-7px', position: 'relative', zIndex: 1, fontSize: '12px', fontWeight: 600, color: colors.content.heading }}>
+            <Typography
+              variant="caption"
+              sx={{ color: colors.content.muted, display: 'flex', alignItems: 'center' }}
+            >
+              <Box
+                component="span"
+                sx={{
+                  mr: '-7px',
+                  position: 'relative',
+                  zIndex: 1,
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  color: colors.content.heading,
+                }}
+              >
                 4.7
               </Box>
               <Box
@@ -169,7 +216,7 @@ const Sidebar = () => {
             <Box
               component="img"
               src={timerCheckImg}
-              alt={'timer check'}
+              alt="timer check"
               sx={{ width: 19, height: 19, objectFit: 'cover', display: 'block' }}
             />
             <Typography variant="caption" sx={{ color: colors.content.muted }}>
@@ -177,7 +224,6 @@ const Sidebar = () => {
             </Typography>
           </Box>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            {/* icon */}
             <Typography variant="caption" sx={{ color: colors.content.heading, fontWeight: 500 }}>
               +1000
             </Typography>
@@ -187,11 +233,10 @@ const Sidebar = () => {
           </Box>
         </Box>
 
-        {/* Mi cuenta button */}
         <Button
           variant="outlined"
           fullWidth
-          onClick={() => void navigate('/dashboard/my-profile')}
+          onClick={() => handleNavigate('/dashboard/my-profile')}
           sx={{ mt: 2, borderRadius: '100px', fontSize: '13px', py: 0.75 }}
         >
           Mi cuenta
@@ -200,9 +245,8 @@ const Sidebar = () => {
 
       {/* Nav */}
       <List disablePadding sx={{ flex: 1, py: 1 }}>
-        {/* Productos — item principal */}
         <ListItemButton
-          onClick={() => void navigate('/dashboard')}
+          onClick={() => handleNavigate('/dashboard')}
           sx={{
             mx: 1,
             borderRadius: '8px',
@@ -211,8 +255,14 @@ const Sidebar = () => {
             '&:hover': { backgroundColor: `${colors.brand.orange}10` },
           }}
         >
-          <ListItemIcon sx={{ minWidth: 32, }}>
-            <GridView fontSize="small" sx={{ color: isActive('/dashboard') ? colors.brand.orange : colors.content.muted, fontSize: '14px' }} />
+          <ListItemIcon sx={{ minWidth: 32 }}>
+            <GridView
+              fontSize="small"
+              sx={{
+                color: isActive('/dashboard') ? colors.brand.orange : colors.content.muted,
+                fontSize: '14px',
+              }}
+            />
           </ListItemIcon>
           <ListItemText
             primary="Productos"
@@ -222,29 +272,21 @@ const Sidebar = () => {
                   fontSize: '14px',
                   fontWeight: isActive('/dashboard') ? 600 : 400,
                   color: isActive('/dashboard') ? colors.brand.orange : colors.content.heading,
-                }
-              }
+                },
+              },
             }}
           />
         </ListItemButton>
 
-        {/* Secciones colapsables */}
         {nav.map(({ section, items }) => (
           <Box key={section}>
-            <ListItemButton
-              onClick={() => toggleSection(section)}
-              sx={{ px: 2, py: 0.75 }}
-            >
+            <ListItemButton onClick={() => toggleSection(section)} sx={{ px: 2, py: 0.75 }}>
               <ListItemText
                 primary={section}
                 slotProps={{
                   primary: {
-                    sx: {
-                      fontSize: '14px',
-                      fontWeight: 500,
-                      color: colors.content.body,
-                    }
-                  }
+                    sx: { fontSize: '14px', fontWeight: 500, color: colors.content.body },
+                  },
                 }}
               />
               {openSections[section] ? (
@@ -259,7 +301,7 @@ const Sidebar = () => {
                 {items.map((item) => (
                   <ListItemButton
                     key={item.path}
-                    onClick={() => void navigate(item.path)}
+                    onClick={() => handleNavigate(item.path)}
                     sx={{
                       mx: 1,
                       borderRadius: '8px',
@@ -269,23 +311,25 @@ const Sidebar = () => {
                       '&:hover': { backgroundColor: `${colors.brand.orange}10` },
                     }}
                   >
-                    <ListItemIcon sx={{
-                      minWidth: 32,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'flex-start',
-                      mx: 0,
-                      color: isActive(item.path) ? colors.brand.orange : colors.content.muted,
-                    }}>
-                      <Box sx={{
+                    <ListItemIcon
+                      sx={{
+                        minWidth: 32,
                         display: 'flex',
                         alignItems: 'center',
-                        justifyContent: 'center',
-                        lineHeight: 0, // Elimina espacio extra por line-height
-                        '& svg': {
-                          display: 'block' // Elimina espacio inline de SVG
-                        },
-                      }}>
+                        justifyContent: 'flex-start',
+                        mx: 0,
+                        color: isActive(item.path) ? colors.brand.orange : colors.content.muted,
+                      }}
+                    >
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          lineHeight: 0,
+                          '& svg': { display: 'block' },
+                        }}
+                      >
                         {item.icon}
                       </Box>
                     </ListItemIcon>
@@ -297,8 +341,8 @@ const Sidebar = () => {
                             fontSize: '14px',
                             fontWeight: isActive(item.path) ? 600 : 500,
                             color: isActive(item.path) ? colors.brand.orange : colors.content.muted,
-                          }
-                        }
+                          },
+                        },
                       }}
                     />
                   </ListItemButton>
@@ -311,6 +355,42 @@ const Sidebar = () => {
         ))}
       </List>
     </Box>
+  );
+};
+
+interface SidebarProps {
+  mobileOpen?: boolean;
+  onMobileClose?: () => void;
+}
+
+const Sidebar = ({ mobileOpen = false, onMobileClose }: SidebarProps) => {
+  return (
+    <>
+      {/* Desktop fixed floating panel */}
+      <Box sx={{ display: { xs: 'none', md: 'block' } }}>
+        <SidebarContent />
+      </Box>
+
+      {/* Mobile / tablet temporary drawer */}
+      <Drawer
+        variant="temporary"
+        open={Boolean(mobileOpen)}
+        onClose={onMobileClose}
+        ModalProps={{ keepMounted: true }}
+        sx={{
+          display: { xs: 'block', md: 'none' },
+          '& .MuiDrawer-paper': {
+            width: SIDEBAR_WIDTH,
+            boxSizing: 'border-box',
+            p: 0,
+            borderRadius: '0 16px 16px 0',
+            overflow: 'hidden',
+          },
+        }}
+      >
+        <SidebarContent onNavigate={onMobileClose} isMobile />
+      </Drawer>
+    </>
   );
 };
 
