@@ -29,31 +29,48 @@ const RegisterPage = () => {
   ];
 
   return (
-    <Box sx={{
-      width: '100%', maxWidth: 480, maxHeight: '90vh',  // Altura máxima para activar scroll
-      overflowY: 'auto', border: '1px solid',
-      borderColor: 'divider',
-      borderRadius: 2, p: 3
-    }}>
+    <Box
+      sx={{
+        width: '100%',
+        maxWidth: 480,
+        maxHeight: { xs: 'none', md: '90vh' },
+        overflowY: { xs: 'visible', md: 'auto' },
+        border: { xs: 'none', sm: '1px solid' },
+        borderColor: 'divider',
+        borderRadius: 2,
+        p: { xs: 2.5, sm: 3 },
+      }}
+    >
       {/* Back button */}
       <BackButton />
 
       {/* Title */}
-      <Typography variant="h1" sx={{ mb: 1 }}>
+      <Typography
+        variant="h1"
+        sx={{
+          mb: 1,
+          fontSize: { xs: '24px', sm: '32px' },
+          lineHeight: { xs: '32px', sm: '48px' },
+        }}
+      >
         Creá tu cuenta
       </Typography>
       <Typography variant="body1" sx={{ mb: 3 }}>
         Creá tu cuenta para hacer dropshipping o vender tus productos, es gratis.
       </Typography>
 
-      <Box component="form" onSubmit={onSubmitStep1} noValidate sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+      <Box
+        component="form"
+        onSubmit={onSubmitStep1}
+        noValidate
+        sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}
+      >
         {/* Account type toggle */}
         <Box>
           <Typography variant="subtitle2" sx={{ mb: 1 }}>
             Tipo de cuenta
           </Typography>
-          {/*TODO: ver esto porque puede ser un componente y asi facilitar el mantenimiento y reutilizacion. */}
-          <Box sx={{ display: 'flex', gap: 1 }}>
+          <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
             {ACCOUNT_TYPES.map((r) => (
               <Button
                 key={r.value}
@@ -79,7 +96,9 @@ const RegisterPage = () => {
           <Alert
             severity="error"
             sx={{ mb: 2, fontSize: '12px' }}
-            onClose={() => { setServerError(null); }}
+            onClose={() => {
+              setServerError(null);
+            }}
           >
             {serverError}
           </Alert>
@@ -87,8 +106,10 @@ const RegisterPage = () => {
 
         {/* Nombre / Apellido */}
         <Grid container spacing={2}>
-          <Grid size={6}>
-            <Typography variant="subtitle2" sx={{ mb: 0.75 }}>Nombre</Typography>
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <Typography variant="subtitle2" sx={{ mb: 0.75 }}>
+              Nombre
+            </Typography>
             <Controller
               name="firstName"
               control={control}
@@ -102,8 +123,10 @@ const RegisterPage = () => {
               )}
             />
           </Grid>
-          <Grid size={6}>
-            <Typography variant="subtitle2" sx={{ mb: 0.75 }}>Apellido</Typography>
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <Typography variant="subtitle2" sx={{ mb: 0.75 }}>
+              Apellido
+            </Typography>
             <Controller
               name="lastName"
               control={control}
@@ -121,7 +144,9 @@ const RegisterPage = () => {
 
         {/* Email */}
         <Box>
-          <Typography variant="subtitle2" sx={{ mb: 0.75 }}>Email *</Typography>
+          <Typography variant="subtitle2" sx={{ mb: 0.75 }}>
+            Email *
+          </Typography>
           <Controller
             name="email"
             control={control}
@@ -139,7 +164,9 @@ const RegisterPage = () => {
 
         {/* Password */}
         <Box>
-          <Typography variant="subtitle2" sx={{ mb: 0.75 }}>Contraseña *</Typography>
+          <Typography variant="subtitle2" sx={{ mb: 0.75 }}>
+            Contraseña *
+          </Typography>
           <Controller
             name="password"
             control={control}
@@ -168,7 +195,9 @@ const RegisterPage = () => {
 
         {/* Confirm password */}
         <Box>
-          <Typography variant="subtitle2" sx={{ mb: 0.75 }}>Repetir contraseña *</Typography>
+          <Typography variant="subtitle2" sx={{ mb: 0.75 }}>
+            Repetir contraseña *
+          </Typography>
           <Controller
             name="confirmPassword"
             control={control}
@@ -212,14 +241,22 @@ const RegisterPage = () => {
                 label={
                   <Typography variant="body1" sx={{ color: 'text.primary' }}>
                     Acepto los{' '}
-                    <Typography component="span" variant="body1" sx={{ fontWeight: 700, color: 'text.primary' }}>
+                    <Typography
+                      component="span"
+                      variant="body1"
+                      sx={{ fontWeight: 700, color: 'text.primary' }}
+                    >
                       Términos y Condiciones
-                    </Typography>
-                    {' '}y las{' '}
-                    <Typography component="span" variant="body1" sx={{ fontWeight: 700, color: 'text.primary' }}>
+                    </Typography>{' '}
+                    y las{' '}
+                    <Typography
+                      component="span"
+                      variant="body1"
+                      sx={{ fontWeight: 700, color: 'text.primary' }}
+                    >
                       Políticas de Privacidad
-                    </Typography>
-                    {' '}de Droppers.
+                    </Typography>{' '}
+                    de Droppers.
                   </Typography>
                 }
               />
@@ -242,14 +279,13 @@ const RegisterPage = () => {
                 <Checkbox
                   checked={field.value}
                   onChange={(e) => field.onChange(e.target.checked)}
-                  sx={{
-                    minWidth: 25, mx: 1.4
-                  }}
+                  sx={{ minWidth: 25, mx: 1.4 }}
                 />
               }
               label={
                 <Typography variant="body1" sx={{ color: 'text.primary' }}>
-                  Suscribirme para recibir noticias importantes y novedades acerca de cambios de precios, nuevos ingresos y productos agotados
+                  Suscribirme para recibir noticias importantes y novedades acerca de cambios de
+                  precios, nuevos ingresos y productos agotados
                 </Typography>
               }
             />

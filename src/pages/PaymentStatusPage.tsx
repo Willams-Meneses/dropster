@@ -85,7 +85,20 @@ export const PaymentStatusPage = () => {
   }
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', gap: 3, textAlign: 'center' }}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        minHeight: '60vh',
+        gap: 3,
+        textAlign: 'center',
+        px: { xs: 2, sm: 3 },
+        maxWidth: 520,
+        mx: 'auto',
+      }}
+    >
       {status === 'pending' && (
         <>
           <Typography variant="h5" color="text.secondary">
@@ -106,7 +119,8 @@ export const PaymentStatusPage = () => {
             Estamos confirmando tu pago.
           </Typography>
           <Typography variant="body1">
-            Puede demorar unos minutos más. Te vamos a avisar cuando se acredite — podés revisar el estado desde tus órdenes.
+            Puede demorar unos minutos más. Te vamos a avisar cuando se acredite — podés revisar el
+            estado desde tus órdenes.
           </Typography>
           <Button variant="contained" onClick={handleRedirectToOrders}>
             Ir a mis órdenes
@@ -134,7 +148,8 @@ export const PaymentStatusPage = () => {
             No pudimos verificar el estado de tu pago.
           </Typography>
           <Typography variant="body1">
-            Si ya realizaste el pago, no te preocupes, se actualizará automáticamente en unos minutos.
+            Si ya realizaste el pago, no te preocupes, se actualizará automáticamente en unos
+            minutos.
           </Typography>
           <Button variant="contained" onClick={handleRedirectToOrders}>
             Ir a mis órdenes

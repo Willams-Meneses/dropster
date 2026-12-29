@@ -21,19 +21,34 @@ const LoginPage = () => {
   const { control, formState: { errors, isValid } } = form;
 
   return (
-    <Box sx={{
-      width: '100%', maxWidth: 480, border: '1px solid',
-      borderColor: 'divider',
-      borderRadius: 2, p: 3
-    }}>
+    <Box
+      sx={{
+        width: '100%',
+        maxWidth: 480,
+        border: { xs: 'none', sm: '1px solid' },
+        borderColor: 'divider',
+        borderRadius: 2,
+        p: { xs: 2.5, sm: 3 },
+      }}
+    >
       {/* Back button */}
       <BackButton />
 
       {/* Title */}
-      <Typography variant="h1" sx={{ mb: 1 }}>
+      <Typography
+        variant="h1"
+        sx={{
+          mb: 1,
+          fontSize: { xs: '24px', sm: '32px' },
+          lineHeight: { xs: '32px', sm: '48px' },
+        }}
+      >
         Te damos la bienvenida una vez más
       </Typography>
-      <Typography variant="body1" sx={{ mb: 3, fontWeight: 500, fontSize: '14px', color: colors.content.muted }}>
+      <Typography
+        variant="body1"
+        sx={{ mb: 3, fontWeight: 500, fontSize: '14px', color: colors.content.muted }}
+      >
         Si tenés una cuenta, iniciá sesión con tu dirección de correo electrónico.
       </Typography>
 
@@ -41,13 +56,20 @@ const LoginPage = () => {
         <Alert
           severity="error"
           sx={{ mb: 2, fontSize: '12px' }}
-          onClose={() => { setServerError(null); }}
+          onClose={() => {
+            setServerError(null);
+          }}
         >
           {serverError}
         </Alert>
       )}
 
-      <Box component="form" onSubmit={onSubmit} noValidate sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+      <Box
+        component="form"
+        onSubmit={onSubmit}
+        noValidate
+        sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}
+      >
         {/* Email */}
         <Box>
           <Typography variant="subtitle2" sx={{ mb: 0.75 }}>
@@ -63,7 +85,7 @@ const LoginPage = () => {
                 type="email"
                 error={!!errors.email}
                 helperText={errors.email?.message}
-                sx={{ fontSize: "12px" }}
+                sx={{ fontSize: '12px' }}
               />
             )}
           />
@@ -103,7 +125,7 @@ const LoginPage = () => {
         {/* Forgot password */}
         <Box sx={{ textAlign: 'left' }}>
           <Typography
-            variant='h6'
+            variant="h6"
             component={Link}
             to="/forgot-password"
             sx={{ color: 'primary.main', textDecoration: 'none' }}
@@ -129,7 +151,7 @@ const LoginPage = () => {
         sx={{
           mt: 3,
           py: 1,
-          px: 3,
+          px: { xs: 0, sm: 3 },
           textAlign: 'center',
         }}
       >
@@ -145,8 +167,6 @@ const LoginPage = () => {
           Creá tu cuenta
         </Typography>
       </Box>
-
-
     </Box>
   );
 };

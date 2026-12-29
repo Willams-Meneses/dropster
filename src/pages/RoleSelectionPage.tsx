@@ -6,20 +6,28 @@ import providerImg from '@/assets/svg/provider-role-auth.svg';
 import backgroundImg from '@/assets/svg/background-select-role-auth.svg';
 
 const RoleSelectionPage = () => {
-  const { selectedRole, setSelectedRole, serverError, isSubmittingRole, onSubmitRole, Role } = useRegister();
+  const {
+    selectedRole,
+    setSelectedRole,
+    serverError,
+    isSubmittingRole,
+    onSubmitRole,
+    Role,
+  } = useRegister();
 
   return (
     <Box
       sx={{
-        minHeight: '100vh',
+        minHeight: '100dvh',
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'flex-start',
+        justifyContent: { xs: 'center', md: 'flex-start' },
         backgroundImage: `url(${backgroundImg})`,
         backgroundSize: 'cover',
         backgroundPosition: 'center',
-        pl: { xs: 2, md: 8 },
-        pr: 2,
+        px: { xs: 2, sm: 3, md: 0 },
+        pl: { md: 8 },
+        pr: { md: 2 },
         py: 4,
       }}
     >
@@ -28,30 +36,66 @@ const RoleSelectionPage = () => {
           width: '100%',
           maxWidth: 560,
           backgroundColor: 'background.paper',
-          borderRadius: '24px',
-          p: 4,
+          borderRadius: { xs: 3, sm: '24px' },
+          p: { xs: 2.5, sm: 4 },
           display: 'flex',
           flexDirection: 'column',
           gap: 2,
-          maxHeight: '95vh',
-          overflowY: 'auto',
+          maxHeight: { xs: 'none', md: '95vh' },
+          overflowY: { xs: 'visible', md: 'auto' },
         }}
       >
-        <Typography sx={{ fontSize: '22px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'primary.main' }}>
+        <Typography
+          sx={{
+            fontSize: '22px',
+            fontWeight: 700,
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
+            color: 'primary.main',
+            textAlign: { xs: 'left', sm: 'center' },
+          }}
+        >
           Droppers
         </Typography>
 
-        <Typography variant="h1">¡Te damos la bienvenida!</Typography>
+        <Typography
+          variant="h1"
+          sx={{
+            textAlign: { xs: 'left', sm: 'center' },
+            fontSize: { xs: '24px', sm: '32px' },
+            lineHeight: { xs: '32px', sm: '48px' },
+          }}
+        >
+          ¡Te damos la bienvenida!
+        </Typography>
 
-        <Typography variant="h3">Elegí como querés usar Droppers</Typography>
+        <Typography
+          variant="h3"
+          sx={{ textAlign: { xs: 'left', sm: 'center' } }}
+        >
+          Elegí como querés usar Droppers
+        </Typography>
 
-        <Typography variant="body1" sx={{ color: 'text.secondary', textAlign: 'center' }}>
-          Podés ser Dropshipper y Proveedor al mismo tiempo. También podes comenzar como alguna de las dos opciones y luego podrás añadir otro rol si te hace falta.
+        <Typography
+          variant="body1"
+          sx={{
+            color: 'text.secondary',
+            textAlign: { xs: 'left', sm: 'center' },
+          }}
+        >
+          Podés ser Dropshipper y Proveedor al mismo tiempo. También podes comenzar como alguna de
+          las dos opciones y luego podrás añadir otro rol si te hace falta.
         </Typography>
 
         {serverError && <Alert severity="error">{serverError}</Alert>}
 
-        <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+            gap: 2,
+          }}
+        >
           <RoleCard
             image={dropshipperImg}
             title="Como Dropshipper"
