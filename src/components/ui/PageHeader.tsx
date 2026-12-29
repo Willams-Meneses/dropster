@@ -18,16 +18,23 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
     <Box
       sx={{
         display: 'flex',
-        alignItems: 'center',
+        flexDirection: { xs: 'column', sm: 'row' },
+        alignItems: { xs: 'stretch', sm: 'center' },
         justifyContent: 'space-between',
         gap: 2,
-        mb: 3,
+        mb: { xs: 2, md: 3 },
       }}
     >
-      <Box>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+      <Box sx={{ minWidth: 0, flex: { xs: 'none', sm: 1 } }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
           {titleIcon}
-          <Typography variant="h2">{title}</Typography>
+          <Typography
+            variant="h2"
+            noWrap
+            sx={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}
+          >
+            {title}
+          </Typography>
         </Box>
         {description && (
           <Typography variant="body1" sx={{ mt: 0.5 }}>
@@ -37,7 +44,17 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
       </Box>
 
       {actions && (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexShrink: 0 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1.5,
+            flexWrap: 'wrap',
+            width: { xs: '100%', sm: 'auto' },
+            justifyContent: { xs: 'flex-start', sm: 'flex-end' },
+            flexShrink: 0,
+          }}
+        >
           {actions}
         </Box>
       )}

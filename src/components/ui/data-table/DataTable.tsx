@@ -33,6 +33,18 @@ interface DataTableProps<TRow> {
   onHeaderMenuClick?: () => void;
 
   emptyState?: React.ReactNode;
+
+  /**
+   * Si se pasa, en < md se renderiza esta card por fila en lugar de la tabla.
+   * Recomendado para tablas densas (pedidos, publicaciones, etc.).
+   */
+  renderMobileCard?: (row: TRow, index: number) => React.ReactNode;
+
+  /**
+   * Ancho mínimo (px) de la tabla cuando NO se pasa renderMobileCard y se
+   * permite scroll horizontal en mobile. Default: 720.
+   */
+  minTableWidth?: number | string;
 }
 
 export function DataTable<TRow>({
@@ -45,13 +57,49 @@ export function DataTable<TRow>({
   bulkActions,
   onHeaderMenuClick,
   emptyState,
+  renderMobileCard,
+  minTableWidth = 720,
 }: DataTableProps<TRow>): React.ReactElement {
   const hasSelection = selectedIds !== undefined;
   const allSelected = hasSelection && rows.length > 0 && rows.every((r) => selectedIds.has(getRowKey(r)));
   const someSelected = hasSelection && rows.some((r) => selectedIds.has(getRowKey(r)));
 
-  return (
-    <Box>
+  const renderEmpty = () => (
+    <Box sx={{ py: 6, textAlign: 'center' }}>
+      {emptyState ?? (
+        <Typography variant="body1" sx={{ color: 'text.secondary' }}>
+          No hay resultados
+        </Typography>
+      )}
+    </Box>
+  );
+
+  const renderBulkBar = () =>
+    hasSelection && bulkActions ? (
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'flex-end',
+          gap: 1.5,
+          px: 2,
+          py: 1,
+          mb: 1,
+        }}
+      >
+        <Box sx={{ mr: 'auto' }}>
+          <Checkbox
+            checked={allSelected}
+            indeterminate={!allSelected && someSelected}
+            onChange={(_, checked) => onSelectAll?.(checked)}
+          />
+        </Box>
+        {bulkActions}
+      </Box>
+    ) : null;
+
+  const renderTableBody = () => (
+    <>
       {/* Table header row */}
       <Box
         sx={{
@@ -85,56 +133,25 @@ export function DataTable<TRow>({
               textAlign: col.align ?? 'left',
             }}
           >
-            <Typography variant="subtitle1" sx={{
-              fontWeight: 500
-            }}>{col.header}</Typography>
+            <Typography variant="subtitle1" sx={{ fontWeight: 500 }}>
+              {col.header}
+            </Typography>
           </Box>
         ))}
 
         {onHeaderMenuClick && (
           <Box sx={{ width: 32, flexShrink: 0, textAlign: 'right' }}>
-            <IconButton size="small" onClick={onHeaderMenuClick}>
+            <IconButton size="small" onClick={onHeaderMenuClick} aria-label="Opciones">
               <MoreHorizIcon fontSize="small" />
             </IconButton>
           </Box>
         )}
       </Box>
 
-      {/* Bulk actions bar */}
-      {hasSelection && bulkActions && (
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'flex-end',
-            gap: 1.5,
-            px: 2,
-            py: 1,
-            mb: 1,
-          }}
-        >
-          {hasSelection && (
-            <Box sx={{ mr: 'auto' }}>
-              <Checkbox
-                checked={allSelected}
-                indeterminate={!allSelected && someSelected}
-                onChange={(_, checked) => onSelectAll?.(checked)}
-              />
-            </Box>
-          )}
-          {bulkActions}
-        </Box>
-      )}
+      {renderBulkBar()}
 
-      {/* Rows */}
       {rows.length === 0 ? (
-        <Box sx={{ py: 6, textAlign: 'center' }}>
-          {emptyState ?? (
-            <Typography variant="body1" sx={{ color: 'text.secondary' }}>
-              No hay resultados
-            </Typography>
-          )}
-        </Box>
+        renderEmpty()
       ) : (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
           {rows.map((row, index) => {
@@ -154,9 +171,7 @@ export function DataTable<TRow>({
                   backgroundColor: colors.white,
                   boxShadow: '0px 2px 12px rgba(0,0,0,0.08)',
                   transition: 'box-shadow 0.15s',
-                  '&:hover': {
-                    boxShadow: '0px 4px 16px rgba(0,0,0,0.12)',
-                  },
+                  '&:hover': { boxShadow: '0px 4px 16px rgba(0,0,0,0.12)' },
                 }}
               >
                 {hasSelection && (
@@ -185,6 +200,54 @@ export function DataTable<TRow>({
           })}
         </Box>
       )}
+    </>
+  );
+
+  // Dual render: table on md+, mobile cards on xs/sm
+  if (renderMobileCard) {
+    return (
+      <Box>
+        {/* Desktop table */}
+        <Box sx={{ display: { xs: 'none', md: 'block' } }}>{renderTableBody()}</Box>
+
+        {/* Mobile cards */}
+        <Box
+          sx={{
+            display: { xs: 'flex', md: 'none' },
+            flexDirection: 'column',
+            gap: 1.5,
+          }}
+        >
+          {renderBulkBar()}
+          {onHeaderMenuClick && (
+            <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <IconButton size="small" onClick={onHeaderMenuClick} aria-label="Opciones">
+                <MoreHorizIcon fontSize="small" />
+              </IconButton>
+            </Box>
+          )}
+          {rows.length === 0
+            ? renderEmpty()
+            : rows.map((row, index) => (
+                <Box key={getRowKey(row)}>{renderMobileCard(row, index)}</Box>
+              ))}
+        </Box>
+      </Box>
+    );
+  }
+
+  // No mobile card: wrap in horizontal scroll so page never overflows
+  return (
+    <Box>
+      <Box
+        sx={{
+          overflowX: 'auto',
+          WebkitOverflowScrolling: 'touch',
+          pb: 1,
+        }}
+      >
+        <Box sx={{ minWidth: { xs: minTableWidth, md: '100%' } }}>{renderTableBody()}</Box>
+      </Box>
     </Box>
   );
 }
