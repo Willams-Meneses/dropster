@@ -28,11 +28,10 @@ export const ProductInfo = ({
   quantity,
   onIncrease,
   onDecrease,
-  onAddToCart
+  onAddToCart,
 }: ProductInfoProps) => {
   const price = selectedVariant ? Number(selectedVariant.suggestedPrice) : undefined;
   const margin = selectedVariant ? Number(selectedVariant.suggestedMargin) : undefined;
-  // TODO: confirmar con back qué campo corresponde a "Precio sugerido" del mock
   const referencePrice = selectedVariant ? Number(selectedVariant.cost) : undefined;
   const stock = selectedVariant?.stock ?? 0;
 
@@ -41,8 +40,15 @@ export const ProductInfo = ({
       <Typography variant="h4">{product.name}</Typography>
 
       <Box>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <Typography sx={{ fontSize: '32px', fontWeight: 600, lineHeight: '48px', color: '#353535' }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+          <Typography
+            sx={{
+              fontSize: { xs: '26px', sm: '32px' },
+              fontWeight: 600,
+              lineHeight: { xs: '34px', sm: '48px' },
+              color: '#353535',
+            }}
+          >
             {price !== undefined ? `$ ${price.toFixed(2).replace('.', ',')}` : '—'}
           </Typography>
           {margin !== undefined && (
@@ -67,7 +73,7 @@ export const ProductInfo = ({
           </Typography>
 
           {attr.type === 'color' ? (
-            <Box sx={{ display: 'flex', gap: 1.5 }}>
+            <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
               {attr.values.map((value) => (
                 <Box
                   key={value}
@@ -108,7 +114,7 @@ export const ProductInfo = ({
         <Typography variant="subtitle1" sx={{ mb: 1 }}>
           Cantidad:
         </Typography>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
           <IconButton
             size="small"
             onClick={onDecrease}

@@ -31,7 +31,7 @@ export default function GenericDrawer({
       slotProps={{
         paper: {
           sx: {
-            width: { xs: '100%', sm: width },
+            width: { xs: '100%', md: width },
             maxWidth: '100vw',
             borderRadius: {
               xs: 0,
@@ -48,7 +48,6 @@ export default function GenericDrawer({
         },
       }}
     >
-      {/* Header */}
       <Box
         sx={{
           display: 'flex',
@@ -68,7 +67,6 @@ export default function GenericDrawer({
 
       <Divider />
 
-      {/* Content */}
       <Box
         sx={{
           flex: 1,
@@ -80,7 +78,6 @@ export default function GenericDrawer({
         {children}
       </Box>
 
-      {/* Footer opcional */}
       {footer && (
         <>
           <Divider />

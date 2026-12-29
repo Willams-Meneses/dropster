@@ -21,8 +21,7 @@ const Topbar = ({ onMenuClick }: TopbarProps) => {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
-  // Reset mobile search when pathname changes.
-  // Render-time state adjustment (React 19 recommended over useEffect + setState).
+  // Reset mobile search when pathname changes (render-time state adjustment).
   const [prevPathname, setPrevPathname] = useState(pathname);
   if (pathname !== prevPathname) {
     setPrevPathname(pathname);
@@ -100,27 +99,32 @@ const Topbar = ({ onMenuClick }: TopbarProps) => {
           {config.title}
         </Typography>
 
-        {/* Search — md+ inline */}
+        {/* Search — md+ inline. Wrapped in a flex Box so growth is guaranteed. */}
         {config.showSearch && (
-          <TextField
-            placeholder="Buscar productos y más..."
-            size="small"
+          <Box
             sx={{
               flex: 1,
+              minWidth: 0,
               mx: 2,
               display: { xs: 'none', md: 'block' },
-              ...searchFieldSx,
             }}
-            slotProps={{
-              input: {
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <Search sx={{ color: colors.content.muted, fontSize: 20 }} />
-                  </InputAdornment>
-                ),
-              },
-            }}
-          />
+          >
+            <TextField
+              placeholder="Buscar productos y más..."
+              size="small"
+              fullWidth
+              sx={searchFieldSx}
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <Search sx={{ color: colors.content.muted, fontSize: 20 }} />
+                    </InputAdornment>
+                  ),
+                },
+              }}
+            />
+          </Box>
         )}
 
         {/* Actions — ml:auto keeps them pinned right in every config */}

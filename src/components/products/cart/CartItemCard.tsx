@@ -16,7 +16,9 @@ export const CartItemCard = ({ item, onUpdateQuantity, onRemove }: CartItemCardP
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
 
-  const handleMenuClick = (event: React.MouseEvent<HTMLElement>) => setAnchorEl(event.currentTarget);
+  const handleMenuClick = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
   const handleMenuClose = () => setAnchorEl(null);
 
   const handleRemove = () => {
@@ -24,28 +26,52 @@ export const CartItemCard = ({ item, onUpdateQuantity, onRemove }: CartItemCardP
     handleMenuClose();
   };
 
-  const imageUrl = item.variant.images.length > 0 ? item.variant.images[0].url : '/placeholder-image.png';
+  const imageUrl =
+    item.variant.images.length > 0 ? item.variant.images[0].url : '/placeholder-image.png';
 
   return (
-    <Card sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 1.5, boxShadow: 'none', border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
+    <Card
+      sx={{
+        p: 2,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 1.5,
+        boxShadow: 'none',
+        border: '1px solid',
+        borderColor: 'divider',
+        borderRadius: 2,
+      }}
+    >
       <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
         <Box
           component="img"
           src={imageUrl}
           alt={item.productName}
-          sx={{ width: 48, height: 48, objectFit: 'contain', borderRadius: 1, bgcolor: 'grey.100' }}
+          sx={{
+            width: 48,
+            height: 48,
+            objectFit: 'contain',
+            borderRadius: 1,
+            bgcolor: 'grey.100',
+            flexShrink: 0,
+          }}
         />
 
-        <Box sx={{ flex: 1 }}>
+        <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography variant="h4" sx={{ lineHeight: 1.2 }}>
             {item.productName}
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-            Color: {item.variant.values[0]}, Talle: {item.variant.values[1]}, Modelo: {item.variant.values[2] || 'N/A'}
+            Color: {item.variant.values[0]}, Talle: {item.variant.values[1]}, Modelo:{' '}
+            {item.variant.values[2] || 'N/A'}
           </Typography>
         </Box>
 
-        <IconButton onClick={handleMenuClick} size="small" sx={{ color: 'text.secondary' }}>
+        <IconButton
+          onClick={handleMenuClick}
+          size="small"
+          sx={{ color: 'text.secondary', flexShrink: 0 }}
+        >
           <MoreHorizIcon />
         </IconButton>
         <Menu
@@ -55,14 +81,34 @@ export const CartItemCard = ({ item, onUpdateQuantity, onRemove }: CartItemCardP
           anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
           transformOrigin={{ vertical: 'top', horizontal: 'right' }}
         >
-          <MenuItem onClick={handleRemove} sx={{ color: 'error.main' }}>Eliminar producto</MenuItem>
+          <MenuItem onClick={handleRemove} sx={{ color: 'error.main' }}>
+            Eliminar producto
+          </MenuItem>
         </Menu>
       </Box>
 
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 1 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: 1,
+          mt: 1,
+        }}
+      >
         <Box>
-          <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary' }}>Precio:</Typography>
-          <Typography sx={{ fontSize: '20px', fontWeight: 600, lineHeight: '30px', color: '#353535' }}>
+          <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary' }}>
+            Precio:
+          </Typography>
+          <Typography
+            sx={{
+              fontSize: '20px',
+              fontWeight: 600,
+              lineHeight: '30px',
+              color: '#353535',
+            }}
+          >
             {formatPrice(item.variant.suggestedPrice)}
           </Typography>
         </Box>
@@ -76,7 +122,10 @@ export const CartItemCard = ({ item, onUpdateQuantity, onRemove }: CartItemCardP
           >
             <RemoveIcon fontSize="small" />
           </IconButton>
-          <Typography variant="body1" sx={{ fontWeight: 600, minWidth: 20, textAlign: 'center' }}>
+          <Typography
+            variant="body1"
+            sx={{ fontWeight: 600, minWidth: 20, textAlign: 'center' }}
+          >
             {item.quantity}
           </Typography>
           <IconButton
