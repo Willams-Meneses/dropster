@@ -30,7 +30,12 @@ const RoleCard = ({ image, title, description, selected, onClick }: RoleCardProp
           component="img"
           src={image}
           alt={title}
-          sx={{ width: '100%', height: 200, objectFit: 'cover', display: 'block' }}
+          sx={{
+            width: '100%',
+            height: { xs: 160, sm: 200 },
+            objectFit: 'cover',
+            display: 'block',
+          }}
         />
         <Box
           sx={{
@@ -55,7 +60,7 @@ const RoleCard = ({ image, title, description, selected, onClick }: RoleCardProp
       </Box>
 
       {/* Text */}
-      <Box sx={{ p: 2.5 }}>
+      <Box sx={{ p: { xs: 2, sm: 2.5 } }}>
         <Typography variant="h4" sx={{ mb: 1 }}>
           {title}
         </Typography>

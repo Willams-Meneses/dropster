@@ -1,10 +1,10 @@
-import { Box } from '@mui/material'
-import { Outlet } from 'react-router-dom'
+import { Box } from '@mui/material';
+import { Outlet } from 'react-router-dom';
 import planetEarthAuth from '@/assets/planet-earth-auth.png';
 
 const AuthLayout = () => {
   return (
-    <Box sx={{ display: 'flex', minHeight: '100vh' }}>
+    <Box sx={{ display: 'flex', minHeight: '100dvh' }}>
       {/* Left — auth forms */}
       <Box
         sx={{
@@ -14,7 +14,9 @@ const AuthLayout = () => {
           justifyContent: 'center',
           backgroundColor: 'background.default',
           overflowY: 'auto',
-          p: 2,
+          px: { xs: 2, sm: 3 },
+          py: { xs: 3, md: 2 },
+          minWidth: 0,
         }}
       >
         <Outlet />
@@ -38,7 +40,7 @@ const AuthLayout = () => {
         />
       </Box>
     </Box>
-  )
-}
+  );
+};
 
-export default AuthLayout
+export default AuthLayout;
