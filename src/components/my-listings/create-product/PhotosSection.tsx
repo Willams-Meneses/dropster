@@ -1,5 +1,3 @@
-// src/components/products/PhotosSection.tsx
-
 import { useState } from 'react';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
@@ -62,7 +60,14 @@ export const PhotosSection = ({ images, onChange, error }: PhotosSectionProps) =
               <AddIcon sx={{ color: error ? 'error.main' : 'primary.main', fontSize: 40 }} />
             ) : (
               <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5 }}>
-                <Box sx={{ display: 'flex', gap: 1 }}>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    justifyContent: 'center',
+                    gap: 1,
+                  }}
+                >
                   {images.slice(0, 4).map((img) => (
                     <Box
                       key={img.id}
@@ -104,7 +109,6 @@ export const PhotosSection = ({ images, onChange, error }: PhotosSectionProps) =
             )}
           </Box>
 
-          {/* Error message — mismo estilo que MuiFormHelperText */}
           {error && (
             <Typography
               variant="body2"
@@ -114,7 +118,6 @@ export const PhotosSection = ({ images, onChange, error }: PhotosSectionProps) =
             </Typography>
           )}
 
-          {/* "¿Cómo tomar tus fotos?" link */}
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
             <CameraAltOutlinedIcon sx={{ fontSize: 16, color: 'primary.main' }} />
             <Typography

@@ -1,5 +1,3 @@
-// src/components/products/PhotosDrawer.tsx
-
 import { useRef, useState } from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
@@ -45,7 +43,6 @@ export default function PhotosDrawer({ open, onClose, images, onChange }: Photos
     const files = Array.from(e.target.files).slice(0, remaining);
     const previews = await filesToImagePreviews(files);
     onChange([...images, ...previews]);
-    // Reset input so same file can be re-selected
     e.target.value = '';
   };
 
@@ -108,7 +105,6 @@ export default function PhotosDrawer({ open, onClose, images, onChange }: Photos
       title={<Typography variant="h2">Fotos</Typography>}
       width={460}
       footer={footer}
-      // Custom header action: "Eliminar Varias" toggle
     >
       {/* Hidden file input */}
       <input
@@ -125,7 +121,13 @@ export default function PhotosDrawer({ open, onClose, images, onChange }: Photos
         <Button
           size="small"
           startIcon={<DeleteIcon sx={{ fontSize: 16 }} />}
-          onClick={() => setSelected(selected.size > 0 ? new Set() : new Set(images.map((img) => img.id)))}
+          onClick={() =>
+            setSelected(
+              selected.size > 0
+                ? new Set()
+                : new Set(images.map((img) => img.id)),
+            )
+          }
           sx={{
             color: 'text.secondary',
             fontSize: '13px',
@@ -162,15 +164,14 @@ export default function PhotosDrawer({ open, onClose, images, onChange }: Photos
         </Alert>
       )}
 
-      {/* Photo grid */}
+      {/* Photo grid — 2 cols mobile, 3 cols sm+ */}
       <Box
         sx={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(3, 1fr)',
+          gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(3, 1fr)' },
           gap: 1.5,
         }}
       >
-        {/* Existing images */}
         {images.map((img) => (
           <PhotoTile
             key={img.id}
@@ -182,7 +183,6 @@ export default function PhotosDrawer({ open, onClose, images, onChange }: Photos
           />
         ))}
 
-        {/* Add button — shown when under limit */}
         {canAddMore && (
           <Box
             onClick={handleAddClick}
@@ -205,7 +205,6 @@ export default function PhotosDrawer({ open, onClose, images, onChange }: Photos
         )}
       </Box>
 
-      {/* Counter */}
       {images.length > 0 && (
         <Typography variant="caption" sx={{ display: 'block', mt: 2, textAlign: 'right' }}>
           {images.length}/{IMAGE_MAX_COUNT} fotos
@@ -242,7 +241,6 @@ function PhotoTile({ img, isSelected, selectionMode, onDelete, onToggle }: Photo
       }}
       onClick={selectionMode ? onToggle : undefined}
     >
-      {/* Image */}
       <Box
         component="img"
         src={img.previewUrl}
@@ -255,7 +253,6 @@ function PhotoTile({ img, isSelected, selectionMode, onDelete, onToggle }: Photo
         }}
       />
 
-      {/* Hover actions (only when NOT in selection mode) */}
       {!selectionMode && (
         <Box
           className="photo-actions"
@@ -265,7 +262,8 @@ function PhotoTile({ img, isSelected, selectionMode, onDelete, onToggle }: Photo
             right: 6,
             display: 'flex',
             gap: 0.5,
-            opacity: 0,
+            // Visible siempre en mobile/tablet, hover-revealed en desktop
+            opacity: { xs: 1, md: 0 },
             transition: 'opacity 0.2s',
           }}
         >
@@ -276,26 +274,19 @@ function PhotoTile({ img, isSelected, selectionMode, onDelete, onToggle }: Photo
               sx={{
                 backgroundColor: 'white',
                 boxShadow: 1,
-                width: 28,
-                height: 28,
+                width: 32,
+                height: 32,
                 '&:hover': { backgroundColor: 'grey.100' },
               }}
             >
-              <DeleteIcon sx={{ fontSize: 16 }} />
+              <DeleteIcon sx={{ fontSize: 18 }} />
             </IconButton>
           </Tooltip>
         </Box>
       )}
 
-      {/* Selection checkbox overlay */}
       {selectionMode && (
-        <Box
-          sx={{
-            position: 'absolute',
-            top: 6,
-            left: 6,
-          }}
-        >
+        <Box sx={{ position: 'absolute', top: 6, left: 6 }}>
           <Checkbox
             checked={isSelected}
             onChange={onToggle}
@@ -306,7 +297,6 @@ function PhotoTile({ img, isSelected, selectionMode, onDelete, onToggle }: Photo
         </Box>
       )}
 
-      {/* Selection dim overlay */}
       {selectionMode && isSelected && (
         <Box
           sx={{

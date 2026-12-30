@@ -21,16 +21,13 @@ const ProductFormPage = () => {
 
   const [product, setProduct] = useState<ApiProduct | undefined>(undefined);
   const [loadError, setLoadError] = useState<string | null>(null);
-  // ✅ Inicializar isLoading en true solo si estamos editando — sin setState en effect
   const [isLoading, setIsLoading] = useState(isEditing);
 
   const setProductPhotos = useProductFormStore((s) => s.setProductPhotos);
-  // ✅ imagePreviews viene directo del store — no hay estado local duplicado
   const imagePreviews = useProductFormStore((s) => s.productPhotos);
 
   useEffect(() => {
     if (!id) return;
-    // ✅ No llamamos setIsLoading(true) acá porque ya arranca en true
     listingsService
       .getById(id)
       .then(setProduct)
@@ -89,11 +86,29 @@ const ProductFormPage = () => {
         <VariantsSection />
         <TagsSeoSection />
 
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, mt: 1 }}>
-          <Button variant="outlined" onClick={() => navigate(-1)} disabled={isSubmitting}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: { xs: 'column-reverse', sm: 'row' },
+            justifyContent: 'flex-end',
+            gap: { xs: 1.5, sm: 2 },
+            mt: 1,
+          }}
+        >
+          <Button
+            variant="outlined"
+            onClick={() => navigate(-1)}
+            disabled={isSubmitting}
+            sx={{ width: { xs: '100%', sm: 'auto' } }}
+          >
             Cancelar
           </Button>
-          <Button type="submit" variant="contained" disabled={isSubmitting || !isValid}>
+          <Button
+            type="submit"
+            variant="contained"
+            disabled={isSubmitting || !isValid}
+            sx={{ width: { xs: '100%', sm: 'auto' } }}
+          >
             {isSubmitting
               ? isEditing ? 'Guardando...' : 'Publicando...'
               : isEditing ? 'Guardar cambios' : 'Publicar'

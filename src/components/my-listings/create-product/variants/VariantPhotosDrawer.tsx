@@ -13,7 +13,7 @@ import { ACCEPTED_IMAGE_TYPES, filesToImagePreviews, IMAGE_MAX_COUNT } from '@/u
 interface VariantPhotosDrawerProps {
   open: boolean;
   onClose: () => void;
-  onConfirm: () => void;   
+  onConfirm: () => void;
   variantLabel: string;
   productPhotos: ImagePreview[];
   selectedIds: Set<string>;
@@ -49,7 +49,6 @@ export default function VariantPhotosDrawer({
     const files = Array.from(e.target.files).slice(0, remaining);
     const previews = await filesToImagePreviews(files);
     onAddProductPhotos(previews);
-    // Auto-select the newly added photos
     const next = new Set(selectedIds);
     previews.forEach((p) => next.add(p.id));
     onChange(next);
@@ -77,7 +76,6 @@ export default function VariantPhotosDrawer({
       width={460}
       footer={footer}
     >
-      {/* Hidden file input */}
       <input
         ref={fileInputRef}
         type="file"
@@ -88,7 +86,6 @@ export default function VariantPhotosDrawer({
       />
 
       {productPhotos.length === 0 ? (
-        // No photos at all — prompt to upload
         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, py: 4 }}>
           <Alert severity="info" icon={<InfoOutlinedIcon fontSize="small" />} sx={{ width: '100%' }}>
             No hay fotos cargadas en el producto. Agregá fotos para asignarlas a esta variante.
@@ -107,14 +104,23 @@ export default function VariantPhotosDrawer({
             severity="info"
             icon={<InfoOutlinedIcon fontSize="small" />}
             sx={{
-              mb: 2.5, borderRadius: 2, backgroundColor: 'grey.100',
-              color: 'text.primary', '& .MuiAlert-icon': { color: 'text.secondary' },
+              mb: 2.5,
+              borderRadius: 2,
+              backgroundColor: 'grey.100',
+              color: 'text.primary',
+              '& .MuiAlert-icon': { color: 'text.secondary' },
             }}
           >
             Seleccioná una o más fotos del producto para asociarlas a esta variante.
           </Alert>
 
-          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1.5 }}>
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(3, 1fr)' },
+              gap: 1.5,
+            }}
+          >
             {productPhotos.map((photo) => {
               const isSelected = selectedIds.has(photo.id);
               return (
@@ -122,8 +128,12 @@ export default function VariantPhotosDrawer({
                   key={photo.id}
                   onClick={() => toggle(photo.id)}
                   sx={{
-                    position: 'relative', aspectRatio: '1', borderRadius: 2,
-                    overflow: 'hidden', cursor: 'pointer', border: '2px solid',
+                    position: 'relative',
+                    aspectRatio: '1',
+                    borderRadius: 2,
+                    overflow: 'hidden',
+                    cursor: 'pointer',
+                    border: '2px solid',
                     borderColor: isSelected ? 'primary.main' : 'transparent',
                     transition: 'border-color 0.15s',
                   }}
@@ -135,10 +145,15 @@ export default function VariantPhotosDrawer({
                     sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                   />
                   {isSelected && (
-                    <Box sx={{
-                      position: 'absolute', inset: 0, backgroundColor: 'primary.main',
-                      opacity: 0.15, pointerEvents: 'none',
-                    }} />
+                    <Box
+                      sx={{
+                        position: 'absolute',
+                        inset: 0,
+                        backgroundColor: 'primary.main',
+                        opacity: 0.15,
+                        pointerEvents: 'none',
+                      }}
+                    />
                   )}
                   <Box sx={{ position: 'absolute', top: 6, left: 6 }}>
                     <Checkbox
@@ -153,15 +168,20 @@ export default function VariantPhotosDrawer({
               );
             })}
 
-            {/* Add more photos tile */}
             {canAddMore && (
               <Box
                 onClick={() => fileInputRef.current?.click()}
                 sx={{
-                  aspectRatio: '1', border: '2px dashed', borderColor: 'primary.main',
-                  borderRadius: 2, display: 'flex', alignItems: 'center',
-                  justifyContent: 'center', backgroundColor: '#EBF4FF',
-                  cursor: 'pointer', transition: 'background-color 0.2s',
+                  aspectRatio: '1',
+                  border: '2px dashed',
+                  borderColor: 'primary.main',
+                  borderRadius: 2,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#EBF4FF',
+                  cursor: 'pointer',
+                  transition: 'background-color 0.2s',
                   '&:hover': { backgroundColor: '#D6EAFF' },
                 }}
               >
