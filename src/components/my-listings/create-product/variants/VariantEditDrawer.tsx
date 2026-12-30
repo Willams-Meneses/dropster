@@ -64,7 +64,6 @@ function VariantEditForm({ variant, variantIndex, onSave, onClose }: VariantEdit
   const [width, setWidth] = useState(variant.width ?? '');
   const [height, setHeight] = useState(variant.height ?? '');
 
-  // ── Cuando cambia el margen, recalcula suggestedPrice ──
   const handleMarginChange = (val: string) => {
     setMarginInput(val);
     const m = parseFloat(val) || 0;
@@ -107,19 +106,37 @@ function VariantEditForm({ variant, variantIndex, onSave, onClose }: VariantEdit
           <Typography variant="h3">Precios</Typography>
           <Box>
             <Typography variant="subtitle2" sx={{ mb: 0.75 }}>Costo</Typography>
-            <TextField fullWidth value={cost} onChange={(e) => setCost(e.target.value)}
-              slotProps={{ input: { startAdornment: <InputAdornment position="start">$</InputAdornment> } }} />
+            <TextField
+              fullWidth
+              value={cost}
+              onChange={(e) => setCost(e.target.value)}
+              slotProps={{
+                input: { startAdornment: <InputAdornment position="start">$</InputAdornment> },
+              }}
+            />
           </Box>
-          <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
             <Box>
               <Typography variant="subtitle2" sx={{ mb: 0.75 }}>Precio sugerido</Typography>
-              <TextField fullWidth value={suggestedPrice} onChange={(e) => setSuggestedPrice(e.target.value)}
-                slotProps={{ input: { startAdornment: <InputAdornment position="start">$</InputAdornment> } }} />
+              <TextField
+                fullWidth
+                value={suggestedPrice}
+                onChange={(e) => setSuggestedPrice(e.target.value)}
+                slotProps={{
+                  input: { startAdornment: <InputAdornment position="start">$</InputAdornment> },
+                }}
+              />
             </Box>
             <Box>
               <Typography variant="subtitle2" sx={{ mb: 0.75 }}>Ganancia</Typography>
-              <TextField fullWidth value={marginInput} onChange={(e) => handleMarginChange(e.target.value)}
-                slotProps={{ input: { endAdornment: <InputAdornment position="end">%</InputAdornment> } }} />
+              <TextField
+                fullWidth
+                value={marginInput}
+                onChange={(e) => handleMarginChange(e.target.value)}
+                slotProps={{
+                  input: { endAdornment: <InputAdornment position="end">%</InputAdornment> },
+                }}
+              />
             </Box>
           </Box>
         </CardContent>
@@ -130,25 +147,17 @@ function VariantEditForm({ variant, variantIndex, onSave, onClose }: VariantEdit
         <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <Typography variant="h3">Códigos</Typography>
 
-          <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
             <Box>
               <Typography variant="subtitle2" sx={{ mb: 0.75 }}>SKU</Typography>
-              <TextField
-                fullWidth
-                value={sku}
-                onChange={(e) => setSku(e.target.value)}
-              />
+              <TextField fullWidth value={sku} onChange={(e) => setSku(e.target.value)} />
               <Typography variant="body2" sx={{ mt: 0.75, color: 'text.secondary' }}>
                 El SKU es un código que creás internamente para hacer un seguimiento de tus productos con variantes.
               </Typography>
             </Box>
             <Box>
               <Typography variant="subtitle2" sx={{ mb: 0.75 }}>Código de barras</Typography>
-              <TextField
-                fullWidth
-                value={barcode}
-                onChange={(e) => setBarcode(e.target.value)}
-              />
+              <TextField fullWidth value={barcode} onChange={(e) => setBarcode(e.target.value)} />
               <Typography variant="body2" sx={{ mt: 0.75, color: 'text.secondary' }}>
                 El código de barras consta de 13 números y se utiliza para identificar un producto.
               </Typography>
@@ -162,23 +171,30 @@ function VariantEditForm({ variant, variantIndex, onSave, onClose }: VariantEdit
         <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <Typography variant="h3">Stock</Typography>
 
-          <RadioGroup
-            value={stockMode}
-            onChange={(_, v) => setStockMode(v as StockMode)}
-          >
+          <RadioGroup value={stockMode} onChange={(_, v) => setStockMode(v as StockMode)}>
             <Box>
               <FormControlLabel
                 value="unlimited"
                 control={<Radio />}
                 label={<Typography variant="h5">Ilimitado</Typography>}
-                sx={{ width: '100%', justifyContent: 'space-between', mx: 0, flexDirection: 'row-reverse' }}
+                sx={{
+                  width: '100%',
+                  justifyContent: 'space-between',
+                  mx: 0,
+                  flexDirection: 'row-reverse',
+                }}
               />
               <Divider />
               <FormControlLabel
                 value="limited"
                 control={<Radio />}
                 label={<Typography variant="h5">Limitado</Typography>}
-                sx={{ width: '100%', justifyContent: 'space-between', mx: 0, flexDirection: 'row-reverse' }}
+                sx={{
+                  width: '100%',
+                  justifyContent: 'space-between',
+                  mx: 0,
+                  flexDirection: 'row-reverse',
+                }}
               />
             </Box>
           </RadioGroup>
@@ -192,19 +208,29 @@ function VariantEditForm({ variant, variantIndex, onSave, onClose }: VariantEdit
                 exclusive
                 onChange={(_, v) => { if (v) setAdjustMode(v as StockAdjustMode); }}
                 size="small"
+                sx={{
+                  flexWrap: 'wrap',
+                  '& .MuiToggleButton-root': {
+                    flex: { xs: 1, sm: 'initial' },
+                    borderRadius: '100px !important',
+                    px: 2,
+                    textTransform: 'none',
+                  },
+                }}
               >
-                <ToggleButton value="add" sx={{ borderRadius: '100px !important', px: 2, textTransform: 'none' }}>
-                  Agregar
-                </ToggleButton>
-                <ToggleButton value="subtract" sx={{ borderRadius: '100px !important', px: 2, textTransform: 'none' }}>
-                  Descontar
-                </ToggleButton>
-                <ToggleButton value="replace" sx={{ borderRadius: '100px !important', px: 2, textTransform: 'none' }}>
-                  Reemplazar
-                </ToggleButton>
+                <ToggleButton value="add">Agregar</ToggleButton>
+                <ToggleButton value="subtract">Descontar</ToggleButton>
+                <ToggleButton value="replace">Reemplazar</ToggleButton>
               </ToggleButtonGroup>
 
-              <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto 1fr', alignItems: 'center', gap: 1.5 }}>
+              <Box
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr auto 1fr' },
+                  alignItems: 'center',
+                  gap: 1.5,
+                }}
+              >
                 <Box>
                   <Typography variant="subtitle2" sx={{ mb: 0.75 }}>Stock actual</Typography>
                   <TextField fullWidth value={variant.stock} disabled />
@@ -219,7 +245,9 @@ function VariantEditForm({ variant, variantIndex, onSave, onClose }: VariantEdit
                     onChange={(e) => setAdjustValue(e.target.value)}
                   />
                 </Box>
-                <Typography variant="h5" sx={{ mt: 2.5 }}>=</Typography>
+                <Typography variant="h5" sx={{ mt: 2.5, display: { xs: 'none', sm: 'block' } }}>
+                  =
+                </Typography>
                 <Box>
                   <Typography variant="subtitle2" sx={{ mb: 0.75 }}>Nuevo Stock</Typography>
                   <TextField fullWidth value={computedNewStock()} disabled />
@@ -251,26 +279,56 @@ function VariantEditForm({ variant, variantIndex, onSave, onClose }: VariantEdit
           <Typography variant="body2" color="text.secondary">
             Cargá el peso y medidas del producto con tu embalaje.
           </Typography>
-          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 2 }}>
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(4, 1fr)' },
+              gap: 2,
+            }}
+          >
             <Box>
               <Typography variant="subtitle2" sx={{ mb: 0.75 }}>Peso</Typography>
-              <TextField fullWidth value={weight} onChange={(e) => setWeight(e.target.value)}
-                slotProps={{ input: { endAdornment: <InputAdornment position="end">kg</InputAdornment> } }} />
+              <TextField
+                fullWidth
+                value={weight}
+                onChange={(e) => setWeight(e.target.value)}
+                slotProps={{
+                  input: { endAdornment: <InputAdornment position="end">kg</InputAdornment> },
+                }}
+              />
             </Box>
             <Box>
               <Typography variant="subtitle2" sx={{ mb: 0.75 }}>Profundidad</Typography>
-              <TextField fullWidth value={depth} onChange={(e) => setDepth(e.target.value)}
-                slotProps={{ input: { endAdornment: <InputAdornment position="end">cm</InputAdornment> } }} />
+              <TextField
+                fullWidth
+                value={depth}
+                onChange={(e) => setDepth(e.target.value)}
+                slotProps={{
+                  input: { endAdornment: <InputAdornment position="end">cm</InputAdornment> },
+                }}
+              />
             </Box>
             <Box>
               <Typography variant="subtitle2" sx={{ mb: 0.75 }}>Ancho</Typography>
-              <TextField fullWidth value={width} onChange={(e) => setWidth(e.target.value)}
-                slotProps={{ input: { endAdornment: <InputAdornment position="end">cm</InputAdornment> } }} />
+              <TextField
+                fullWidth
+                value={width}
+                onChange={(e) => setWidth(e.target.value)}
+                slotProps={{
+                  input: { endAdornment: <InputAdornment position="end">cm</InputAdornment> },
+                }}
+              />
             </Box>
             <Box>
               <Typography variant="subtitle2" sx={{ mb: 0.75 }}>Alto</Typography>
-              <TextField fullWidth value={height} onChange={(e) => setHeight(e.target.value)}
-                slotProps={{ input: { endAdornment: <InputAdornment position="end">cm</InputAdornment> } }} />
+              <TextField
+                fullWidth
+                value={height}
+                onChange={(e) => setHeight(e.target.value)}
+                slotProps={{
+                  input: { endAdornment: <InputAdornment position="end">cm</InputAdornment> },
+                }}
+              />
             </Box>
           </Box>
         </CardContent>
