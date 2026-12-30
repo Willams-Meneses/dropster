@@ -16,21 +16,35 @@ interface OrderStatusSectionProps {
   isTiendanube?: boolean;
 }
 
-export const OrderStatusSection: React.FC<OrderStatusSectionProps> = ({ status, isTiendanube }) => {
+export const OrderStatusSection: React.FC<OrderStatusSectionProps> = ({
+  status,
+  isTiendanube,
+}) => {
   const config = ORDER_STATUS_CONFIG[status];
-  
+
   let message = STATUS_MESSAGES[status];
   if (isTiendanube && status === 'paid') {
     message = 'Esta venta fue realizada en tu tienda de Tiendanube y será despachada por vos.';
   }
+
   return (
-    <Box>
+    <Box sx={{ minWidth: 0 }}>
       <Typography variant="caption">Estado:</Typography>
-      <Typography variant="h2" sx={{ mt: 0.5, mb: 1, textTransform: 'uppercase' }}>
-        {isTiendanube && status === 'paid' ? 'Vendido en Tiendanube' : (config?.label ?? status)}
+      <Typography
+        variant="h2"
+        sx={{
+          mt: 0.5,
+          mb: 1,
+          textTransform: 'uppercase',
+          wordBreak: 'break-word',
+        }}
+      >
+        {isTiendanube && status === 'paid'
+          ? 'Vendido en Tiendanube'
+          : (config?.label ?? status)}
       </Typography>
       <Typography variant="body1">{message}</Typography>
-      <Divider sx={{ mt: 3 }} />
+      <Divider sx={{ mt: { xs: 2, md: 3 } }} />
     </Box>
   );
 };

@@ -8,12 +8,26 @@ interface OrderDetailProductsProps {
   isTiendanube?: boolean;
 }
 
-export const OrderDetailProducts: React.FC<OrderDetailProductsProps> = ({ subOrders, isTiendanube }) => (
-  <Box sx={{ mt: 3 }}>
-    <Typography variant="h2" sx={{ mb: 2 }}>Productos</Typography>
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+export const OrderDetailProducts: React.FC<OrderDetailProductsProps> = ({
+  subOrders,
+  isTiendanube,
+}) => (
+  <Box sx={{ mt: { xs: 2, md: 3 }, minWidth: 0 }}>
+    <Typography variant="h2" sx={{ mb: { xs: 1.5, md: 2 } }}>
+      Productos
+    </Typography>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: { xs: 1.5, md: 2 },
+        minWidth: 0,
+      }}
+    >
       {subOrders.map((sub) => (
-        <OrderDetailProviderGroup key={sub.id} subOrder={sub} isTiendanube={isTiendanube}/>
+        <Box key={sub.id} sx={{ minWidth: 0 }}>
+          <OrderDetailProviderGroup subOrder={sub} isTiendanube={isTiendanube} />
+        </Box>
       ))}
     </Box>
   </Box>

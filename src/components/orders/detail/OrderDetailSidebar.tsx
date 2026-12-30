@@ -10,16 +10,38 @@ interface SidebarRowProps {
 }
 
 const SidebarRow: React.FC<SidebarRowProps> = ({ label, value }) => (
-  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', py: 0.75 }}>
-    <Typography variant="body1" sx={{ color: 'text.secondary', flexShrink: 0, mr: 2 }}>
+  <Box
+    sx={{
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'flex-start',
+      gap: 2,
+      py: 0.75,
+      minWidth: 0,
+    }}
+  >
+    <Typography
+      variant="body1"
+      sx={{ color: 'text.secondary', flexShrink: 0 }}
+    >
       {label}
     </Typography>
-    <Box sx={{ textAlign: 'right' }}>{value}</Box>
+    <Box
+      sx={{
+        textAlign: 'right',
+        minWidth: 0,
+        wordBreak: 'break-word',
+      }}
+    >
+      {value}
+    </Box>
   </Box>
 );
 
 const SectionTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <Typography variant="h3" sx={{ mb: 2 }}>{children}</Typography>
+  <Typography variant="h3" sx={{ mb: { xs: 1.5, md: 2 } }}>
+    {children}
+  </Typography>
 );
 
 interface OrderDetailSidebarProps {
@@ -38,10 +60,16 @@ export const OrderDetailSidebar: React.FC<OrderDetailSidebarProps> = ({ order })
   );
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: { xs: 2.5, md: 4 },
+        minWidth: 0,
+      }}
+    >
       {/* Detalles del pedido */}
-      <Box>
+      <Box sx={{ minWidth: 0 }}>
         <SectionTitle>Detalles del pedido</SectionTitle>
         <SidebarRow
           label="Número de pedido:"
@@ -60,15 +88,31 @@ export const OrderDetailSidebar: React.FC<OrderDetailSidebarProps> = ({ order })
         <SidebarRow
           label="Tienda:"
           value={
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'flex-end',
+                gap: 1,
+                minWidth: 0,
+              }}
+            >
               {order.storeLogoUrl && (
                 <Box
                   component="img"
                   src={order.storeLogoUrl}
-                  sx={{ width: 20, height: 20, borderRadius: '50%' }}
+                  sx={{
+                    width: 20,
+                    height: 20,
+                    borderRadius: '50%',
+                    flexShrink: 0,
+                  }}
                 />
               )}
-              <Typography variant="body1" sx={{ fontWeight: 600 }}>
+              <Typography
+                variant="body1"
+                sx={{ fontWeight: 600, wordBreak: 'break-word', minWidth: 0 }}
+              >
                 {order.storeName}
               </Typography>
             </Box>
@@ -79,23 +123,31 @@ export const OrderDetailSidebar: React.FC<OrderDetailSidebarProps> = ({ order })
       <Divider />
 
       {/* Entrega */}
-      <Box>
+      <Box sx={{ minWidth: 0 }}>
         <SectionTitle>Entrega</SectionTitle>
-        <Typography variant="h5" sx={{ mb: 1 }}>Dirección de entrega</Typography>
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
-          <Typography variant="body1" sx={{ fontWeight: 600 }}>{order.customerName}</Typography>
+        <Typography variant="h5" sx={{ mb: 1 }}>
+          Dirección de entrega
+        </Typography>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25, minWidth: 0 }}>
+          <Typography variant="body1" sx={{ fontWeight: 600, wordBreak: 'break-word' }}>
+            {order.customerName}
+          </Typography>
           {order.customerAddress && (
-            <Typography variant="body1">{order.customerAddress}</Typography>
+            <Typography variant="body1" sx={{ wordBreak: 'break-word' }}>
+              {order.customerAddress}
+            </Typography>
           )}
           {(order.customerCp || order.customerLocalidad || order.customerProvincia) && (
-            <Typography variant="body1">
+            <Typography variant="body1" sx={{ wordBreak: 'break-word' }}>
               {[order.customerCp, order.customerLocalidad, order.customerProvincia]
                 .filter(Boolean)
                 .join(' ')}
             </Typography>
           )}
           {order.customerEmail && (
-            <Typography variant="body1">{order.customerEmail}</Typography>
+            <Typography variant="body1" sx={{ wordBreak: 'break-word' }}>
+              {order.customerEmail}
+            </Typography>
           )}
         </Box>
       </Box>
@@ -103,7 +155,7 @@ export const OrderDetailSidebar: React.FC<OrderDetailSidebarProps> = ({ order })
       <Divider />
 
       {/* Método de pago — placeholder hasta tener datos reales */}
-      <Box>
+      <Box sx={{ minWidth: 0 }}>
         <SectionTitle>Método de Pago</SectionTitle>
         <Typography variant="body1">Mercado Pago</Typography>
       </Box>
@@ -111,7 +163,7 @@ export const OrderDetailSidebar: React.FC<OrderDetailSidebarProps> = ({ order })
       <Divider />
 
       {/* Totales */}
-      <Box>
+      <Box sx={{ minWidth: 0 }}>
         <SectionTitle>Totales</SectionTitle>
         <SidebarRow
           label={`${totalItems} artículo${totalItems !== 1 ? 's' : ''}`}
@@ -128,9 +180,7 @@ export const OrderDetailSidebar: React.FC<OrderDetailSidebarProps> = ({ order })
         <Divider sx={{ my: 1 }} />
         <SidebarRow
           label="Total"
-          value={
-            <Typography variant="h5">{formatPrice(order.total)}</Typography>
-          }
+          value={<Typography variant="h5">{formatPrice(order.total)}</Typography>}
         />
       </Box>
     </Box>

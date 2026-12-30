@@ -10,13 +10,18 @@ interface ReturnsListProps {
 
 export const ReturnsList: React.FC<ReturnsListProps> = ({ returns, onViewDetail }) => {
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: { xs: 1.5, md: 2 },
+        minWidth: 0,
+      }}
+    >
       {returns.map((ret) => (
-        <ReturnRequestCard
-          key={ret.id}
-          returnRequest={ret}
-          onViewDetail={onViewDetail}
-        />
+        <Box key={ret.id} sx={{ minWidth: 0 }}>
+          <ReturnRequestCard returnRequest={ret} onViewDetail={onViewDetail} />
+        </Box>
       ))}
     </Box>
   );

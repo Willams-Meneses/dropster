@@ -11,10 +11,31 @@ interface OrdersTableProps {
   payingOrderId?: string | null;
 }
 
-export const OrdersTable: React.FC<OrdersTableProps> = ({ rows, onPay, onView, onMenuClick, payingOrderId }) => (
-  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+export const OrdersTable: React.FC<OrdersTableProps> = ({
+  rows,
+  onPay,
+  onView,
+  onMenuClick,
+  payingOrderId,
+}) => (
+  <Box
+    sx={{
+      display: 'flex',
+      flexDirection: 'column',
+      gap: { xs: 1.25, md: 1.5 },
+      minWidth: 0,
+    }}
+  >
     {rows.map((order) => (
-      <OrderCard key={order.id} order={order} onPay={onPay} onView={onView} onMenuClick={onMenuClick} isPaying={payingOrderId === order.id} />
+      <Box key={order.id} sx={{ minWidth: 0 }}>
+        <OrderCard
+          order={order}
+          onPay={onPay}
+          onView={onView}
+          onMenuClick={onMenuClick}
+          isPaying={payingOrderId === order.id}
+        />
+      </Box>
     ))}
   </Box>
 );

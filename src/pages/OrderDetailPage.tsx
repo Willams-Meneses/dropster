@@ -65,11 +65,18 @@ const OrderDetailPage: React.FC = () => {
   ];
 
   return (
-    <Box sx={{ px: 0, mt: 3 }}>
+    <Box sx={{ px: 0, mt: { xs: 2, md: 3 }, minWidth: 0 }}>
       <PageHeader
         title={`Pedido #${order.orderNumber}`}
         actions={
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1.5,
+              flexWrap: 'wrap',
+            }}
+          >
             {isPendingPayment && (
               <Button variant="contained" onClick={handlePay}>
                 Pagar
@@ -85,12 +92,13 @@ const OrderDetailPage: React.FC = () => {
         sx={{
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', md: '1fr 360px' },
-          gap: { xs: 4, md: 6 },
+          gap: { xs: 3, md: 6 },
           alignItems: 'start',
+          minWidth: 0,
         }}
       >
         {/* Left column */}
-        <Box>
+        <Box sx={{ minWidth: 0 }}>
           <OrderStatusSection status={order.status} isTiendanube={isTiendanube} />
           <OrderDetailProducts subOrders={order.subOrders} isTiendanube={isTiendanube} />
         </Box>
@@ -100,6 +108,7 @@ const OrderDetailPage: React.FC = () => {
           sx={{
             position: { md: 'sticky' },
             top: { md: 24 },
+            minWidth: 0,
           }}
         >
           <OrderDetailSidebar order={order} />
@@ -114,8 +123,8 @@ const OrderDetailPage: React.FC = () => {
           onClick={() => setSupportOpen(true)}
           sx={{
             position: 'fixed',
-            bottom: 24,
-            right: 24,
+            bottom: { xs: 16, md: 24 },
+            right: { xs: 16, md: 24 },
             zIndex: 1200,
           }}
         >

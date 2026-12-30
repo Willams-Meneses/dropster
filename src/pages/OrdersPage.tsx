@@ -70,8 +70,11 @@ const OrdersPage: React.FC = () => {
   if (error) return <ErrorMessage message={error} onRetry={refetch} />;
 
   return (
-    <Box sx={{ px: 0, mt: 3 }}>
-      <PageHeader title="Pedidos" description="Visualiza las compras que tus clientes hayan hecho en tus tiendas y paga a tus proveedores para completar las operaciones." />
+    <Box sx={{ px: 0, mt: { xs: 2, md: 3 }, minWidth: 0 }}>
+      <PageHeader
+        title="Pedidos"
+        description="Visualiza las compras que tus clientes hayan hecho en tus tiendas y paga a tus proveedores para completar las operaciones."
+      />
 
       <FilterBar
         searchValue={search}
@@ -87,11 +90,16 @@ const OrdersPage: React.FC = () => {
 
       <StatusTabs tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} />
 
-      <Box sx={{ mt: 2 }}>
+      <Box sx={{ mt: 2, minWidth: 0 }}>
         {filteredOrders.length === 0 ? (
           <ErrorMessage message="No se encontraron órdenes para este filtro." onRetry={refetch} />
         ) : (
-          <OrdersTable rows={filteredOrders} onPay={handlePay} onView={handleView} payingOrderId={payingOrderId} />
+          <OrdersTable
+            rows={filteredOrders}
+            onPay={handlePay}
+            onView={handleView}
+            payingOrderId={payingOrderId}
+          />
         )}
       </Box>
     </Box>
