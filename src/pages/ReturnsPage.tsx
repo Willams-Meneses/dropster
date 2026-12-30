@@ -68,17 +68,18 @@ const ReturnsPage: React.FC = () => {
       }
     });
 
-    const bySearch = search.length === 0
-      ? byTab
-      : byTab.filter((ret) => {
-          const matchesCode = ret.requestCode.toLowerCase().includes(search);
-          const matchesOrder = ret.orderNumber.toLowerCase().includes(search);
-          const matchesReason = ret.reason.toLowerCase().includes(search);
-          const matchesProduct = ret.selectedProducts.some((p) =>
-            p.productName.toLowerCase().includes(search),
-          );
-          return matchesCode || matchesOrder || matchesReason || matchesProduct;
-        });
+    const bySearch =
+      search.length === 0
+        ? byTab
+        : byTab.filter((ret) => {
+            const matchesCode = ret.requestCode.toLowerCase().includes(search);
+            const matchesOrder = ret.orderNumber.toLowerCase().includes(search);
+            const matchesReason = ret.reason.toLowerCase().includes(search);
+            const matchesProduct = ret.selectedProducts.some((p) =>
+              p.productName.toLowerCase().includes(search),
+            );
+            return matchesCode || matchesOrder || matchesReason || matchesProduct;
+          });
 
     return [...bySearch].sort((a, b) => {
       switch (filters.sort) {
@@ -108,7 +109,7 @@ const ReturnsPage: React.FC = () => {
   }
 
   return (
-    <Box>
+    <Box sx={{ minWidth: 0 }}>
       <PageHeader
         title="Devoluciones"
         description="Historial de solicitudes de devolución y soporte"

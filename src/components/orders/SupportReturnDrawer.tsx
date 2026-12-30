@@ -884,6 +884,9 @@ const SupportReturnDrawer: React.FC<SupportReturnDrawerProps> = ({
                 sx={{
                   justifyContent: 'flex-start',
                   textAlign: 'left',
+                  whiteSpace: 'normal',
+                  wordBreak: 'break-word',
+                  height: 'auto',
                   py: 1.25,
                   px: 2,
                   borderColor: colors.neutral[300],
@@ -973,6 +976,7 @@ const SupportReturnDrawer: React.FC<SupportReturnDrawerProps> = ({
                       border: `1px solid ${checked ? colors.brand.orange : colors.neutral[300]}`,
                       borderRadius: 1.5,
                       cursor: isSubmitting ? 'default' : 'pointer',
+                      minWidth: 0,
                     }}
                   >
                     <Checkbox
@@ -985,7 +989,7 @@ const SupportReturnDrawer: React.FC<SupportReturnDrawerProps> = ({
                       <Avatar
                         src={it.item.imageUrl}
                         variant="rounded"
-                        sx={{ width: 56, height: 56 }}
+                        sx={{ width: 56, height: 56, flexShrink: 0 }}
                       />
                     )}
                     <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -996,12 +1000,16 @@ const SupportReturnDrawer: React.FC<SupportReturnDrawerProps> = ({
                         <Typography
                           variant="caption"
                           color="text.secondary"
-                          sx={{ display: 'block' }}
+                          sx={{ display: 'block', wordBreak: 'break-word' }}
                         >
                           {it.item.attributes.join(' / ')}
                         </Typography>
                       )}
-                      <Stack direction="row" spacing={1} sx={{ mt: 0.5 }}>
+                      <Stack
+                        direction="row"
+                        spacing={1}
+                        sx={{ mt: 0.5, flexWrap: 'wrap' }}
+                      >
                         {it.item.sku && (
                           <Typography variant="caption" color="text.secondary">
                             SKU: {it.item.sku}
@@ -1190,16 +1198,33 @@ const SupportReturnDrawer: React.FC<SupportReturnDrawerProps> = ({
                 }}
               >
                 <Stack spacing={1}>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      gap: 1,
+                      minWidth: 0,
+                    }}
+                  >
                     <Typography variant="body2" color="text.secondary">
                       Código
                     </Typography>
-                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                    <Typography
+                      variant="body2"
+                      sx={{ fontWeight: 600, minWidth: 0, wordBreak: 'break-word' }}
+                    >
                       {terminalOutcome.createdReturn.requestCode}
                     </Typography>
                   </Box>
                   {terminalOutcome.shippingDeadlineDays !== undefined && (
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        gap: 1,
+                        minWidth: 0,
+                      }}
+                    >
                       <Typography variant="body2" color="text.secondary">
                         Plazo para despachar
                       </Typography>
@@ -1269,7 +1294,15 @@ const SupportReturnDrawer: React.FC<SupportReturnDrawerProps> = ({
       title={<Typography variant="h6">{title}</Typography>}
       width={480}
       footer={
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 1,
+            flexWrap: 'wrap',
+          }}
+        >
           <Box>
             {canGoBack && (
               <Button
