@@ -16,57 +16,115 @@ export const SaleItemsBox: React.FC<SaleItemsBoxProps> = ({ sale }) => {
         border: `1px solid ${colors.neutral[300]}`,
         borderRadius: '12px',
         overflow: 'hidden',
+        minWidth: 0,
       }}
     >
-      <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-        {sale.items.map((item, idx) => (
-          <Box
-            key={item.id}
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 2,
-              px: 2,
-              py: 1.5,
-              borderBottom:
-                idx < sale.items.length - 1 ? `1px solid ${colors.neutral[300]}` : 'none',
-            }}
-          >
+      <Box sx={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+        {sale.items.map((item, idx) => {
+          const productosTotal = (Number(item.unitPrice) * item.quantity).toLocaleString(
+            'es-AR',
+            { minimumFractionDigits: 2 },
+          );
+
+          return (
             <Box
-              component="img"
-              src={item.imageUrl || PLACEHOLDER_IMG}
-              alt={item.name}
-              sx={{ width: 56, height: 56, borderRadius: 1, objectFit: 'cover', flexShrink: 0 }}
-            />
+              key={item.id}
+              sx={{
+                display: 'flex',
+                alignItems: { xs: 'flex-start', md: 'center' },
+                flexWrap: { xs: 'wrap', md: 'nowrap' },
+                gap: { xs: 1.5, md: 2 },
+                px: { xs: 1.5, sm: 2 },
+                py: 1.5,
+                borderBottom:
+                  idx < sale.items.length - 1
+                    ? `1px solid ${colors.neutral[300]}`
+                    : 'none',
+                minWidth: 0,
+              }}
+            >
+              <Box
+                component="img"
+                src={item.imageUrl || PLACEHOLDER_IMG}
+                alt={item.name}
+                sx={{
+                  width: 56,
+                  height: 56,
+                  borderRadius: 1,
+                  objectFit: 'cover',
+                  flexShrink: 0,
+                }}
+              />
 
-            <Box sx={{ flex: '1 1 260px', minWidth: 0 }}>
-              <Typography variant="h6" sx={{ color: colors.brand.orange }} noWrap>
-                {item.name}
-              </Typography>
-              {/* Formateamos las variantes (Color, Modelo, Talle, etc.) */}
-              {!!item.attributes?.length && (
-                <Typography variant="caption" component="div" sx={{ color: colors.content.body }}>
-                  {`Cantidad: ${item.quantity}, Variante: ${item.attributes.join(', ')}`}
+              <Box sx={{ flex: '1 1 0', minWidth: 0 }}>
+                <Typography
+                  variant="h6"
+                  noWrap
+                  sx={{ color: colors.brand.orange, minWidth: 0 }}
+                >
+                  {item.name}
                 </Typography>
-              )}
-            </Box>
+                {!!item.attributes?.length && (
+                  <Typography
+                    variant="caption"
+                    component="div"
+                    sx={{ color: colors.content.body, wordBreak: 'break-word' }}
+                  >
+                    {`Cantidad: ${item.quantity}, Variante: ${item.attributes.join(', ')}`}
+                  </Typography>
+                )}
+              </Box>
 
-            <Box sx={{ flex: '0 0 auto', px: 2, borderLeft: `1px solid ${colors.neutral[300]}` }}>
-              <Typography variant="caption" component="div">
-                SKU: {item.sku ?? '-'}
-              </Typography>
-            </Box>
+              {/* Meta row: en xs/sm ocupa fila propia debajo del nombre; en md+ es inline */}
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: { xs: 1, md: 2 },
+                  flexBasis: { xs: '100%', md: 'auto' },
+                  minWidth: 0,
+                }}
+              >
+                <Box
+                  sx={{
+                    px: { xs: 0, md: 2 },
+                    borderLeft: {
+                      xs: 'none',
+                      md: `1px solid ${colors.neutral[300]}`,
+                    },
+                    minWidth: 0,
+                  }}
+                >
+                  <Typography variant="caption" component="div">
+                    SKU: {item.sku ?? '-'}
+                  </Typography>
+                </Box>
 
-            <Box sx={{ flex: '0 0 auto', px: 2, borderLeft: `1px solid ${colors.neutral[300]}` }}>
-              <Typography variant="body1" sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>
-                Productos: ${' '}
-                {(Number(item.unitPrice) * item.quantity).toLocaleString('es-AR', {
-                  minimumFractionDigits: 2,
-                })}
-              </Typography>
+                <Box
+                  sx={{
+                    px: { xs: 0, md: 2 },
+                    borderLeft: {
+                      xs: 'none',
+                      md: `1px solid ${colors.neutral[300]}`,
+                    },
+                    minWidth: 0,
+                  }}
+                >
+                  <Typography
+                    variant="body1"
+                    sx={{
+                      fontWeight: 600,
+                      whiteSpace: { xs: 'normal', md: 'nowrap' },
+                    }}
+                  >
+                    Productos: $ {productosTotal}
+                  </Typography>
+                </Box>
+              </Box>
             </Box>
-          </Box>
-        ))}
+          );
+        })}
       </Box>
     </Box>
   );

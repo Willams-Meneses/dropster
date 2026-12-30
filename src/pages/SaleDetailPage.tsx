@@ -28,17 +28,23 @@ const SaleDetailPage: React.FC = () => {
   };
 
   if (isLoading) return <LoadingScreen message="Cargando venta..." />;
-  if (error || !sale) return <ErrorMessage message={error ?? 'Venta no encontrada.'} onRetry={refetch} />;
+  if (error || !sale)
+    return <ErrorMessage message={error ?? 'Venta no encontrada.'} onRetry={refetch} />;
 
   const canDispatch = sale.status === 'paid';
 
   return (
-    <Box sx={{ px: 0, mt: 3 }}>
+    <Box sx={{ px: 0, mt: { xs: 2, md: 3 }, pb: 4, minWidth: 0 }}>
       <PageHeader
         title={`Pedido #${sale.orderNumber}`}
         actions={
           canDispatch ? (
-            <Button variant="contained" onClick={handleDispatch} disabled={isDispatching}>
+            <Button
+              variant="contained"
+              onClick={handleDispatch}
+              disabled={isDispatching}
+              sx={{ width: { xs: '100%', sm: 'auto' } }}
+            >
               {isDispatching ? 'Despachando...' : 'Imprimir etiqueta'}
             </Button>
           ) : undefined
@@ -48,16 +54,23 @@ const SaleDetailPage: React.FC = () => {
         sx={{
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', md: '1fr 360px' },
-          gap: { xs: 4, md: 6 },
+          gap: { xs: 3, md: 6 },
           alignItems: 'start',
+          minWidth: 0,
         }}
       >
-        <Box>
+        <Box sx={{ minWidth: 0 }}>
           <SaleStatusSection status={sale.status} />
           <SaleDetailItems sale={sale} />
         </Box>
 
-        <Box sx={{ position: { md: 'sticky' }, top: { md: 24 } }}>
+        <Box
+          sx={{
+            position: { md: 'sticky' },
+            top: { md: 24 },
+            minWidth: 0,
+          }}
+        >
           <SaleDetailSidebar sale={sale} />
         </Box>
       </Box>
