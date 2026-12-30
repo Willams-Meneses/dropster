@@ -16,15 +16,18 @@ const BusinessAddressPage: React.FC = () => {
 
   const isProvider = user.role === 'PROVIDER';
   const title = isProvider ? 'Dirección de despacho' : 'Dirección de recepción';
-  const description = isProvider 
-    ? 'Declará la dirección desde donde despachás tus productos.' 
+  const description = isProvider
+    ? 'Declará la dirección desde donde despachás tus productos.'
     : 'Declará la dirección de tu local o depósito donde querés recibir la mercadería que compres para revender.';
 
   return <BusinessAddressForm user={user} title={title} description={description} />;
 };
 
-// Le pasamos el title y description como props al componente del formulario
-const BusinessAddressForm: React.FC<{ user: User; title: string; description: string }> = ({ user, title, description }) => {
+const BusinessAddressForm: React.FC<{
+  user: User;
+  title: string;
+  description: string;
+}> = ({ user, title, description }) => {
   const { form, onSubmit, isSubmitting, isValid } = useBusinessAddress({
     defaultValues: {
       street: user.street || '',
@@ -41,11 +44,8 @@ const BusinessAddressForm: React.FC<{ user: User; title: string; description: st
   const { control, formState: { errors } } = form;
 
   return (
-    <Box>
-      <PageHeader
-        title={title}
-        description={description}
-      />
+    <Box sx={{ minWidth: 0 }}>
+      <PageHeader title={title} description={description} />
 
       <Box
         component="form"
@@ -53,33 +53,50 @@ const BusinessAddressForm: React.FC<{ user: User; title: string; description: st
         noValidate
         sx={{
           backgroundColor: 'background.paper',
-          p: 3,
+          p: { xs: 2, sm: 3 },
           borderRadius: 2,
-          boxShadow: '0px 2px 12px rgba(0,0,0,0.08)'
+          boxShadow: '0px 2px 12px rgba(0,0,0,0.08)',
+          minWidth: 0,
         }}
       >
         <Grid container spacing={1.5}>
           {/* Calle y Altura */}
           <Grid size={{ xs: 12, md: 6 }}>
             <Box>
-              <Typography variant="subtitle2" sx={{ mb: 0.75 }}>Calle</Typography>
+              <Typography variant="subtitle2" sx={{ mb: 0.75 }}>
+                Calle
+              </Typography>
               <Controller
                 name="street"
                 control={control}
                 render={({ field }) => (
-                  <TextField {...field} fullWidth placeholder="Calle" error={!!errors.street} helperText={errors.street?.message} />
+                  <TextField
+                    {...field}
+                    fullWidth
+                    placeholder="Calle"
+                    error={!!errors.street}
+                    helperText={errors.street?.message}
+                  />
                 )}
               />
             </Box>
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
             <Box>
-              <Typography variant="subtitle2" sx={{ mb: 0.75 }}>Altura</Typography>
+              <Typography variant="subtitle2" sx={{ mb: 0.75 }}>
+                Altura
+              </Typography>
               <Controller
                 name="height"
                 control={control}
                 render={({ field }) => (
-                  <TextField {...field} fullWidth placeholder="Altura" error={!!errors.height} helperText={errors.height?.message} />
+                  <TextField
+                    {...field}
+                    fullWidth
+                    placeholder="Altura"
+                    error={!!errors.height}
+                    helperText={errors.height?.message}
+                  />
                 )}
               />
             </Box>
@@ -88,24 +105,40 @@ const BusinessAddressForm: React.FC<{ user: User; title: string; description: st
           {/* Piso y Departamento */}
           <Grid size={{ xs: 12, md: 6 }}>
             <Box>
-              <Typography variant="subtitle2" sx={{ mb: 0.75 }}>Piso</Typography>
+              <Typography variant="subtitle2" sx={{ mb: 0.75 }}>
+                Piso
+              </Typography>
               <Controller
                 name="floor"
                 control={control}
                 render={({ field }) => (
-                  <TextField {...field} fullWidth placeholder="Piso" error={!!errors.floor} helperText={errors.floor?.message} />
+                  <TextField
+                    {...field}
+                    fullWidth
+                    placeholder="Piso"
+                    error={!!errors.floor}
+                    helperText={errors.floor?.message}
+                  />
                 )}
               />
             </Box>
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
             <Box>
-              <Typography variant="subtitle2" sx={{ mb: 0.75 }}>Departamento</Typography>
+              <Typography variant="subtitle2" sx={{ mb: 0.75 }}>
+                Departamento
+              </Typography>
               <Controller
                 name="apartment"
                 control={control}
                 render={({ field }) => (
-                  <TextField {...field} fullWidth placeholder="Departamento" error={!!errors.apartment} helperText={errors.apartment?.message} />
+                  <TextField
+                    {...field}
+                    fullWidth
+                    placeholder="Departamento"
+                    error={!!errors.apartment}
+                    helperText={errors.apartment?.message}
+                  />
                 )}
               />
             </Box>
@@ -114,19 +147,29 @@ const BusinessAddressForm: React.FC<{ user: User; title: string; description: st
           {/* Ciudad y Provincia */}
           <Grid size={{ xs: 12, md: 6 }}>
             <Box>
-              <Typography variant="subtitle2" sx={{ mb: 0.75 }}>Ciudad</Typography>
+              <Typography variant="subtitle2" sx={{ mb: 0.75 }}>
+                Ciudad
+              </Typography>
               <Controller
                 name="city"
                 control={control}
                 render={({ field }) => (
-                  <TextField {...field} fullWidth placeholder="Ciudad" error={!!errors.city} helperText={errors.city?.message} />
+                  <TextField
+                    {...field}
+                    fullWidth
+                    placeholder="Ciudad"
+                    error={!!errors.city}
+                    helperText={errors.city?.message}
+                  />
                 )}
               />
             </Box>
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
             <Box>
-              <Typography variant="subtitle2" sx={{ mb: 0.75 }}>Provincia</Typography>
+              <Typography variant="subtitle2" sx={{ mb: 0.75 }}>
+                Provincia
+              </Typography>
               <Controller
                 name="province"
                 control={control}
@@ -174,19 +217,29 @@ const BusinessAddressForm: React.FC<{ user: User; title: string; description: st
           {/* CP y País */}
           <Grid size={{ xs: 12, md: 6 }}>
             <Box>
-              <Typography variant="subtitle2" sx={{ mb: 0.75 }}>Código Postal</Typography>
+              <Typography variant="subtitle2" sx={{ mb: 0.75 }}>
+                Código Postal
+              </Typography>
               <Controller
                 name="postalCode"
                 control={control}
                 render={({ field }) => (
-                  <TextField {...field} fullWidth placeholder="Código Postal" error={!!errors.postalCode} helperText={errors.postalCode?.message} />
+                  <TextField
+                    {...field}
+                    fullWidth
+                    placeholder="Código Postal"
+                    error={!!errors.postalCode}
+                    helperText={errors.postalCode?.message}
+                  />
                 )}
               />
             </Box>
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
             <Box>
-              <Typography variant="subtitle2" sx={{ mb: 0.75 }}>País</Typography>
+              <Typography variant="subtitle2" sx={{ mb: 0.75 }}>
+                País
+              </Typography>
               <Controller
                 name="country"
                 control={control}
@@ -214,6 +267,7 @@ const BusinessAddressForm: React.FC<{ user: User; title: string; description: st
             type="submit"
             variant="contained"
             disabled={isSubmitting || !isValid}
+            sx={{ width: { xs: '100%', sm: 'auto' } }}
           >
             {isSubmitting ? 'Guardando...' : 'Actualizar'}
           </Button>

@@ -61,22 +61,20 @@ const MySalesPage: React.FC = () => {
   if (error) return <ErrorMessage message={error} onRetry={refetch} />;
 
   return (
-    <Box sx={{ px: 0, mt: 3 }}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-        <PageHeader
-          title="Mis ventas"
-          description="Visualiza el historial de ventas de tus productos y gestiona los envíos de las órdenes pagas."
-        />
-        <Button
-          variant="outlined"
-          startIcon={<DownloadIcon />}
-          sx={{ height: 'fit-content' }}
-        >
-          Descargar CSV
-        </Button>
-      </Box>
-
-
+    <Box sx={{ px: 0, mt: { xs: 2, md: 3 }, minWidth: 0 }}>
+      <PageHeader
+        title="Mis ventas"
+        description="Visualiza el historial de ventas de tus productos y gestiona los envíos de las órdenes pagas."
+        actions={
+          <Button
+            variant="outlined"
+            startIcon={<DownloadIcon />}
+            sx={{ width: { xs: '100%', sm: 'auto' } }}
+          >
+            Descargar CSV
+          </Button>
+        }
+      />
 
       <FilterBar
         searchValue={search}
@@ -92,7 +90,7 @@ const MySalesPage: React.FC = () => {
 
       <StatusTabs tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} />
 
-      <Box sx={{ mt: 2 }}>
+      <Box sx={{ mt: 2, minWidth: 0 }}>
         {filteredSales.length === 0 ? (
           <ErrorMessage message="No se encontraron ventas para este filtro." onRetry={refetch} />
         ) : (

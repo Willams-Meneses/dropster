@@ -5,7 +5,7 @@ import Typography from '@mui/material/Typography';
 import type { DropshipperStore } from '@/types/store.type';
 import { useNavigate } from 'react-router-dom';
 import tiendaNubeLogo from '@/assets/svg/tienda-nube-logo.svg';
-import miTiendaDefault from '@/assets/mi-tienda-default.png'
+import miTiendaDefault from '@/assets/mi-tienda-default.png';
 
 interface TiendanubeStoreCardProps {
   store: DropshipperStore;
@@ -17,15 +17,19 @@ export default function TiendanubeStoreCard({ store }: TiendanubeStoreCardProps)
 
   return (
     <Card
-      sx={{ width: 220, cursor: 'pointer', borderRadius: 3, boxShadow: 2 }}
+      sx={{
+        width: { xs: '100%', sm: 220 },
+        cursor: 'pointer',
+        borderRadius: 3,
+        boxShadow: 2,
+      }}
       onClick={() => void navigate('/dashboard/my-stores/detail')}
     >
       <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
-
         {/* Área de imagen con logo posicionado encima */}
         <Box
           sx={{
-            position: 'relative',         // ← contexto para el logo absoluto
+            position: 'relative',
             borderRadius: 2,
             height: 160,
             background: 'linear-gradient(135deg, #f5f0f8 0%, #ede8f5 100%)',
@@ -35,7 +39,6 @@ export default function TiendanubeStoreCard({ store }: TiendanubeStoreCardProps)
             overflow: 'hidden',
           }}
         >
-          {/* Imagen central */}
           <Box
             component="img"
             src={store.logoUrl || miTiendaDefault}
@@ -43,16 +46,15 @@ export default function TiendanubeStoreCard({ store }: TiendanubeStoreCardProps)
             sx={{ width: 45, height: 45, objectFit: 'contain' }}
           />
 
-          {/* Logo con texto — dentro del área, esquina superior derecha */}
           <Box
             sx={{
-              position: 'absolute',       // ← encima del área
+              position: 'absolute',
               top: 0,
               right: 0,
               bgcolor: 'white',
               borderRadius: '0 0 0 12px',
-              px: "12px",
-              py: "12px",
+              px: '12px',
+              py: '12px',
               display: 'flex',
               alignItems: 'center',
             }}
@@ -66,11 +68,8 @@ export default function TiendanubeStoreCard({ store }: TiendanubeStoreCardProps)
           </Box>
         </Box>
 
-        {/* Nombre de la tienda */}
         <Box sx={{ pt: 2 }}>
-          <Typography variant="h6" sx={{
-            fontWeight: 600
-          }}>
+          <Typography variant="h6" sx={{ fontWeight: 600 }}>
             {displayName}
           </Typography>
         </Box>

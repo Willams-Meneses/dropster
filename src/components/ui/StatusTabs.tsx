@@ -20,9 +20,13 @@ export const StatusTabs: React.FC<StatusTabsProps> = ({ tabs, activeTab, onTabCh
     <Box
       sx={{
         display: 'flex',
-        gap: 3,
+        flexWrap: 'nowrap',
+        gap: { xs: 2, sm: 3 },
         borderBottom: `1px solid ${colors.neutral[300]}`,
         mb: 2,
+        overflowX: 'auto',
+        scrollbarWidth: 'none',
+        '&::-webkit-scrollbar': { display: 'none' },
       }}
     >
       {tabs.map((tab) => {
@@ -42,6 +46,8 @@ export const StatusTabs: React.FC<StatusTabsProps> = ({ tabs, activeTab, onTabCh
               borderBottom: isActive ? `2px solid ${colors.brand.orange}` : '2px solid transparent',
               mb: '-1px',
               userSelect: 'none',
+              flexShrink: 0,
+              whiteSpace: 'nowrap',
             }}
           >
             <Typography

@@ -59,7 +59,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
     <Box
       sx={{
         display: 'grid',
-        gridTemplateColumns: '1fr 1fr 1fr',
+        gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: '2fr 1fr 1fr' },
         gap: 2,
         mb: 2,
       }}
@@ -97,9 +97,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             onChange={handleSortChange}
             IconComponent={KeyboardArrowDownIcon}
             displayEmpty
-            sx={{
-              height:'40px'
-            }}
+            sx={{ height: '40px' }}
           >
             {sortOptions.map((opt) => (
               <MenuItem key={opt.value} value={opt.value}>
@@ -130,9 +128,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 filterOptions.find((o) => o.value === value)?.label ?? value
               )
             }
-            sx={{
-              height:'40px'
-            }}
+            sx={{ height: '40px' }}
           >
             <MenuItem value="">
               <em>Elegir filtro</em>

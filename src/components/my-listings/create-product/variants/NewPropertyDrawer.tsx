@@ -13,7 +13,6 @@ import { COLOR_PRESETS, TALLE_PRESETS } from '@/types/variant.type';
 interface NewPropertyDrawerProps {
   open: boolean;
   initialType: PropertyType;
-  /** When editing an existing property, pass it here */
   initialProperty?: Property;
   onClose: () => void;
   onCreate: (prop: Property) => void;
@@ -50,7 +49,7 @@ const ColorForm: React.FC<ColorFormProps> = ({ selected, onChange }) => {
                   value={val.name}
                   onChange={(e) => updateName(i, e.target.value)}
                   placeholder="Nombre del color"
-                  sx={{ flex: 1 }}
+                  sx={{ flex: 1, minWidth: 0 }}
                 />
                 <IconButton size="small" onClick={() => remove(i)}>
                   <DeleteIcon fontSize="small" />
@@ -79,17 +78,28 @@ const ColorForm: React.FC<ColorFormProps> = ({ selected, onChange }) => {
               key={preset.name}
               onClick={() => togglePreset(preset)}
               sx={{
-                display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                py: 1, cursor: 'pointer', '&:hover': { bgcolor: 'grey.100' },
-                borderRadius: 1, px: 0.5,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                py: 1,
+                cursor: 'pointer',
+                '&:hover': { bgcolor: 'grey.100' },
+                borderRadius: 1,
+                px: 0.5,
               }}
             >
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                <Box sx={{
-                  width: 24, height: 24, borderRadius: '50%', bgcolor: preset.hex,
-                  border: '1px solid', borderColor: preset.hex === '#FFFFFF' ? 'divider' : 'transparent',
-                  flexShrink: 0,
-                }} />
+                <Box
+                  sx={{
+                    width: 24,
+                    height: 24,
+                    borderRadius: '50%',
+                    bgcolor: preset.hex,
+                    border: '1px solid',
+                    borderColor: preset.hex === '#FFFFFF' ? 'divider' : 'transparent',
+                    flexShrink: 0,
+                  }}
+                />
                 <Typography variant="body1">{preset.name}</Typography>
               </Box>
               <Radio checked={isChecked} size="small" disableRipple sx={{ p: 0 }} />
@@ -136,7 +146,7 @@ const TalleForm: React.FC<TalleFormProps> = ({ selected, onChange }) => {
                   value={val}
                   onChange={(e) => updateVal(i, e.target.value)}
                   placeholder="Nombre del talle"
-                  sx={{ flex: 1 }}
+                  sx={{ flex: 1, minWidth: 0 }}
                 />
                 <IconButton size="small" onClick={() => remove(i)}>
                   <DeleteIcon fontSize="small" />
@@ -158,7 +168,16 @@ const TalleForm: React.FC<TalleFormProps> = ({ selected, onChange }) => {
 
       {Object.entries(TALLE_PRESETS).map(([groupName, groupVals]) => (
         <Box key={groupName}>
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 1,
+              flexWrap: 'wrap',
+              mb: 1,
+            }}
+          >
             <Typography variant="h6">
               {groupName === 'Adultos' ? 'Talles básicos' : groupName}
             </Typography>
@@ -177,9 +196,14 @@ const TalleForm: React.FC<TalleFormProps> = ({ selected, onChange }) => {
               key={val}
               onClick={() => togglePreset(val)}
               sx={{
-                display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                py: 1, cursor: 'pointer', '&:hover': { bgcolor: 'grey.100' },
-                borderRadius: 1, px: 0.5,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                py: 1,
+                cursor: 'pointer',
+                '&:hover': { bgcolor: 'grey.100' },
+                borderRadius: 1,
+                px: 0.5,
               }}
             >
               <Typography variant="body1">{val}</Typography>
@@ -219,7 +243,7 @@ const ModeloForm: React.FC<ModeloFormProps> = ({ selected, onChange }) => {
                   onChange={(e) => update(i, e.target.value)}
                   placeholder="Nombre del modelo"
                   autoFocus={i === selected.length - 1}
-                  sx={{ flex: 1 }}
+                  sx={{ flex: 1, minWidth: 0 }}
                 />
                 <IconButton size="small" onClick={() => remove(i)}>
                   <DeleteIcon fontSize="small" />
@@ -293,8 +317,18 @@ export const NewPropertyDrawer: React.FC<NewPropertyDrawerProps> = ({
   };
 
   const header = (
-    <Box sx={{ display: 'flex', justifyContent: 'space-between', width: '100%', mr: 1 }}>
-      <Typography variant="h2">
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 1,
+        flexWrap: 'wrap',
+        width: '100%',
+        mr: 1,
+      }}
+    >
+      <Typography variant="h2" sx={{ minWidth: 0 }}>
         {isEditing ? 'Editar propiedad' : 'Nueva propiedad'}
       </Typography>
       <Button
@@ -302,7 +336,7 @@ export const NewPropertyDrawer: React.FC<NewPropertyDrawerProps> = ({
         size="small"
         disabled={!canCreate()}
         onClick={handleCreate}
-        sx={{ px: '12px', py: '4.8px' }}
+        sx={{ px: '12px', py: '4.8px', flexShrink: 0 }}
       >
         {isEditing ? 'Guardar' : 'Crear'}
       </Button>
@@ -310,14 +344,7 @@ export const NewPropertyDrawer: React.FC<NewPropertyDrawerProps> = ({
   );
 
   return (
-    <GenericDrawer
-      open={open}
-      onClose={onClose}
-      title={header}
-      width={420}
-      footer={undefined}
-    >
-      {/* Property type selector — locked when editing */}
+    <GenericDrawer open={open} onClose={onClose} title={header} width={420} footer={undefined}>
       <Box sx={{ mb: 3 }}>
         <Typography variant="subtitle1" sx={{ mb: 1 }}>Propiedad</Typography>
         <FormControl fullWidth>

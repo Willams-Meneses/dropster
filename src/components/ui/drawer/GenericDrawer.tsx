@@ -31,42 +31,57 @@ export default function GenericDrawer({
       slotProps={{
         paper: {
           sx: {
-            width,
-            borderRadius: anchor === 'right' ? '16px 0 0 16px' : anchor === 'left' ? '0 16px 16px 0' : '16px',
+            width: { xs: '100%', md: width },
+            maxWidth: '100vw',
+            borderRadius: {
+              xs: 0,
+              sm:
+                anchor === 'right'
+                  ? '16px 0 0 16px'
+                  : anchor === 'left'
+                    ? '0 16px 16px 0'
+                    : '16px',
+            },
             display: 'flex',
             flexDirection: 'column',
           },
         },
       }}
     >
-      {/* Header */}
       <Box
         sx={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          px: 3,
+          gap: 1,
+          px: { xs: 2, sm: 3 },
           py: 1.5,
+          minHeight: 56,
         }}
       >
-        {title}
-        <IconButton onClick={onClose} size="small">
+        <Box sx={{ minWidth: 0, flex: 1 }}>{title}</Box>
+        <IconButton onClick={onClose} size="small" aria-label="Cerrar">
           <CloseIcon fontSize="small" />
         </IconButton>
       </Box>
 
       <Divider />
 
-      {/* Content */}
-      <Box sx={{ flex: 1, overflowY: 'auto', px: 3, py: 3 }}>
+      <Box
+        sx={{
+          flex: 1,
+          overflowY: 'auto',
+          px: { xs: 2, sm: 3 },
+          py: { xs: 2, sm: 3 },
+        }}
+      >
         {children}
       </Box>
 
-      {/* Footer opcional */}
       {footer && (
         <>
           <Divider />
-          <Box sx={{ px: 3, py: 1.5 }}>{footer}</Box>
+          <Box sx={{ px: { xs: 2, sm: 3 }, py: 1.5 }}>{footer}</Box>
         </>
       )}
     </Drawer>

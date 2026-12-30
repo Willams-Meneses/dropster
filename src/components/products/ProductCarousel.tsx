@@ -8,18 +8,13 @@ import type { Product } from '@/utils/mocks/Products';
 import { CARD_VARIANT } from '@/types/product.type';
 import { colors } from '@/theme/palette';
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-
 interface ProductCarouselProps {
   title: string;
   products: Product[];
   highlightedProduct?: Product;
   onShowAll?: () => void;
-  /** How many regular cards to show at once (default: 4) */
   visibleCount?: number;
 }
-
-// ─── Nav Button ───────────────────────────────────────────────────────────────
 
 interface NavButtonProps {
   direction: 'left' | 'right';
@@ -56,8 +51,6 @@ const NavButton: React.FC<NavButtonProps> = ({ direction, onClick, disabled }) =
   </IconButton>
 );
 
-// ─── ProductCarousel ──────────────────────────────────────────────────────────
-
 const ProductCarousel: React.FC<ProductCarouselProps> = ({
   title,
   products,
@@ -91,11 +84,14 @@ const ProductCarousel: React.FC<ProductCarouselProps> = ({
 
   return (
     <Box sx={{ width: '100%' }}>
-      {/* ── Row: Destacado + Carousel ────────────────────────────────────── */}
+      {/* Row: Destacado + Carousel — stacks vertically below md */}
       <Box
         sx={{
           display: 'grid',
-          gridTemplateColumns: highlightedProduct ? '280px 1fr' : '1fr',
+          gridTemplateColumns: {
+            xs: '1fr',
+            md: highlightedProduct ? '280px 1fr' : '1fr',
+          },
           gap: 3,
           alignItems: 'start',
         }}
@@ -113,17 +109,18 @@ const ProductCarousel: React.FC<ProductCarouselProps> = ({
         )}
 
         {/* Right side: header + cards */}
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          {/* Header row */}
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+          {/* Header row — wraps safely on 360px */}
           <Box
             sx={{
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: 1.5,
             }}
           >
-            <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 2 }}>
-              {/* h2 — Títulos de sección dentro del dashboard */}
+            <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 2, flexWrap: 'wrap' }}>
               <Typography variant="h2" sx={{ fontSize: '22px' }}>
                 {title}
               </Typography>
@@ -147,24 +144,13 @@ const ProductCarousel: React.FC<ProductCarouselProps> = ({
 
             {/* Nav buttons */}
             <Box sx={{ display: 'flex', gap: 1 }}>
-              <NavButton
-                direction="left"
-                onClick={handlePrev}
-                disabled={!canGoBack}
-              />
-              <NavButton
-                direction="right"
-                onClick={handleNext}
-                disabled={!canGoForward}
-              />
+              <NavButton direction="left" onClick={handlePrev} disabled={!canGoBack} />
+              <NavButton direction="right" onClick={handleNext} disabled={!canGoForward} />
             </Box>
           </Box>
 
           {/* Cards grid with animation */}
-          <Box
-            ref={constraintsRef}
-            sx={{ overflow: 'hidden', position: 'relative' }}
-          >
+          <Box ref={constraintsRef} sx={{ overflow: 'hidden', position: 'relative' }}>
             <Box
               sx={{
                 display: 'grid',

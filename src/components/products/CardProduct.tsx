@@ -1,9 +1,5 @@
 import React from 'react';
-import {
-  Box,
-  Typography,
-  Button,
-} from '@mui/material';
+import { Box, Typography, Button } from '@mui/material';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import type { Product } from '@/utils/mocks/Products';
 import { formatPrice } from '@/utils/formatPrice';
@@ -18,8 +14,6 @@ interface CardProductProps {
   product: Product;
   variant?: CardVariant;
 }
-
-// ─── Stock Badge ──────────────────────────────────────────────────────────────
 
 interface StockBadgeProps {
   stock: Product['stock'];
@@ -56,24 +50,16 @@ const StockBadge: React.FC<StockBadgeProps> = ({ stock, variant }) => {
   );
 };
 
-// ─── CardProduct ──────────────────────────────────────────────────────────────
-
-const CardProduct: React.FC<CardProductProps> = ({
-  product,
-  variant = 'default',
-}) => {
-  // const isFeatured = variant === 'featured';
+const CardProduct: React.FC<CardProductProps> = ({ product, variant = 'default' }) => {
   const isFeatured = variant === CARD_VARIANT.FEATURED;
-  const { addProduct, isLoading } = useStoreOperations(); // ✅ Usar hook
+  const { addProduct, isLoading } = useStoreOperations();
   const navigate = useNavigate();
 
-  // Evitar que el click en el botón active la navegación del card
   const handleAddToStore = (e: React.MouseEvent) => {
     e.stopPropagation();
     addProduct(product.id);
   };
 
-  // Badge dentro de imageSection, posicionado relativo a la imagen
   const imageSection = (
     <Box
       sx={{
@@ -83,7 +69,7 @@ const CardProduct: React.FC<CardProductProps> = ({
         backgroundColor: 'white',
         aspectRatio: '4/3',
         flexShrink: 0,
-        zIndex: 1
+        zIndex: 1,
       }}
     >
       <Box
@@ -96,11 +82,10 @@ const CardProduct: React.FC<CardProductProps> = ({
           objectFit: 'cover',
           display: 'block',
           zIndex: 0,
-          position: "relative"
+          position: 'relative',
         }}
         onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
-          e.currentTarget.src =
-            'https://via.placeholder.com/400x300?text=Producto';
+          e.currentTarget.src = 'https://via.placeholder.com/400x300?text=Producto';
         }}
       />
       <StockBadge stock={product.stock} variant={variant} />
@@ -135,9 +120,9 @@ const CardProduct: React.FC<CardProductProps> = ({
 
       <Typography
         sx={{
-          fontSize: '28px',
+          fontSize: { xs: '22px', sm: '28px' },
           fontWeight: 700,
-          lineHeight: '36px',
+          lineHeight: { xs: '28px', sm: '36px' },
           color: isFeatured ? colors.white : colors.content.heading,
           letterSpacing: '-0.5px',
         }}
@@ -182,13 +167,16 @@ const CardProduct: React.FC<CardProductProps> = ({
         </Box>
       </Box>
 
-      <Button variant='contained' color='primary'
+      <Button
+        variant="contained"
+        color="primary"
         onClick={handleAddToStore}
         disabled={isLoading}
         sx={{
           height: '40px',
-          px:3
-        }}>
+          px: { xs: 2, sm: 3 },
+        }}
+      >
         {isLoading ? 'Agregando...' : 'Agregar a Mis tiendas'}
       </Button>
     </Box>
@@ -211,7 +199,9 @@ const CardProduct: React.FC<CardProductProps> = ({
           width: '100%',
           cursor: 'pointer',
         }}
-        onClick={() => { navigate(`/dashboard/products/${product.id}`); }}
+        onClick={() => {
+          navigate(`/dashboard/products/${product.id}`);
+        }}
       >
         <Typography
           variant="h5"
@@ -248,7 +238,9 @@ const CardProduct: React.FC<CardProductProps> = ({
         overflow: 'hidden',
         cursor: 'pointer',
       }}
-      onClick={() => { navigate(`/dashboard/products/${product.id}`); }}
+      onClick={() => {
+        navigate(`/dashboard/products/${product.id}`);
+      }}
     >
       {imageSection}
       {contentSection}

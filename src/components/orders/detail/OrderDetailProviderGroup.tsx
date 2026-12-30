@@ -11,23 +11,58 @@ interface OrderDetailProviderGroupProps {
   isTiendanube?: boolean;
 }
 
-export const OrderDetailProviderGroup: React.FC<OrderDetailProviderGroupProps> = ({ subOrder, isTiendanube }) => {
+export const OrderDetailProviderGroup: React.FC<OrderDetailProviderGroupProps> = ({
+  subOrder,
+  isTiendanube,
+}) => {
   const shipmentConfig = SHIPMENT_STATUS_CONFIG[subOrder.shipmentStatus];
 
   return (
-    <Box sx={{ bgcolor: 'background.paper', borderRadius: 3, boxShadow: '0px 2px 12px rgba(0,0,0,0.08)', overflow: 'hidden' }}>
-      
+    <Box
+      sx={{
+        bgcolor: 'background.paper',
+        borderRadius: { xs: 2, sm: 3 },
+        boxShadow: '0px 2px 12px rgba(0,0,0,0.08)',
+        overflow: 'hidden',
+        minWidth: 0,
+      }}
+    >
       {!isTiendanube && (
         <>
-          <Box sx={{ px: 3, pt: 2.5, pb: 1 }}>
-            <Typography variant="h5">Proveedor #{subOrder.providerId ? subOrder.providerId.slice(0, 10) : '-'}</Typography>
+          <Box sx={{ px: { xs: 2, sm: 3 }, pt: { xs: 2, sm: 2.5 }, pb: 1, minWidth: 0 }}>
+            <Typography
+              variant="h5"
+              noWrap
+              sx={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}
+            >
+              Proveedor #{subOrder.providerId ? subOrder.providerId.slice(0, 10) : '-'}
+            </Typography>
           </Box>
 
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: 3, pb: 2 }}>
-            <Typography variant="body1" sx={{ color: 'text.secondary' }}>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: 1,
+              px: { xs: 2, sm: 3 },
+              pb: { xs: 1.5, sm: 2 },
+              minWidth: 0,
+            }}
+          >
+            <Typography
+              variant="body1"
+              sx={{ color: 'text.secondary', minWidth: 0, wordBreak: 'break-word' }}
+            >
               Costo de envío: {formatPrice(subOrder.shippingCost)}
             </Typography>
-            <ChipCustom label={shipmentConfig.label} backgroundColor={shipmentConfig.backgroundColor} textColor={shipmentConfig.textColor} size="medium" />
+            <ChipCustom
+              label={shipmentConfig.label}
+              backgroundColor={shipmentConfig.backgroundColor}
+              textColor={shipmentConfig.textColor}
+              size="medium"
+            />
           </Box>
 
           <Divider />
@@ -35,7 +70,9 @@ export const OrderDetailProviderGroup: React.FC<OrderDetailProviderGroupProps> =
       )}
 
       {subOrder.items.map((item, idx) => (
-        <DetailItemRow key={item.id} item={item} isLast={idx === subOrder.items.length - 1} />
+        <Box key={item.id} sx={{ minWidth: 0 }}>
+          <DetailItemRow item={item} isLast={idx === subOrder.items.length - 1} />
+        </Box>
       ))}
     </Box>
   );

@@ -22,9 +22,16 @@ interface CartDrawerProps {
 type CartStep = 'cart' | 'checkout';
 
 const emptyFormValues: CheckoutFormValues = {
-  firstName: '', lastName: '', dni: '', phone: '',
-  street: '', height: '',
-  province: '', city: '', postalCode: '', country: '',
+  firstName: '',
+  lastName: '',
+  dni: '',
+  phone: '',
+  street: '',
+  height: '',
+  province: '',
+  city: '',
+  postalCode: '',
+  country: '',
 };
 
 export const CartDrawer = ({ open, onClose }: CartDrawerProps) => {
@@ -66,7 +73,7 @@ export const CartDrawer = ({ open, onClose }: CartDrawerProps) => {
       });
     }
   }, [open, isBuyStockMode, user, reset]);
-  
+
   const postalCode = watch('postalCode');
 
   const handleGoToCheckout = () => {
@@ -109,119 +116,160 @@ export const CartDrawer = ({ open, onClose }: CartDrawerProps) => {
           step === 'cart' ? (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
               <Typography variant="h2">Carrito</Typography>
-              <Box sx={{ bgcolor: 'error.main', color: 'white', borderRadius: '50%', width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <Typography variant="caption" sx={{ fontWeight: 600, color: 'white' }}>{totalItems}</Typography>
+              <Box
+                sx={{
+                  bgcolor: 'error.main',
+                  color: 'white',
+                  borderRadius: '50%',
+                  width: 24,
+                  height: 24,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                <Typography variant="caption" sx={{ fontWeight: 600, color: 'white' }}>
+                  {totalItems}
+                </Typography>
               </Box>
             </Box>
           ) : (
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
               <IconButton onClick={handleBackToCart} size="small">
                 <ArrowBackIcon fontSize="small" />
               </IconButton>
-              <Typography variant="h2">Pedido #{orderNumber}</Typography>
+              <Typography variant="h2" noWrap sx={{ minWidth: 0 }}>
+                Pedido #{orderNumber}
+              </Typography>
             </Box>
           )
         }
         footer={
           step === 'cart' ? (
             items.length > 0 ? (
-              <Button
-                variant="contained"
-                fullWidth
-                onClick={handleGoToCheckout}
-                sx={{ py: 1.5 }}
-              >
+              <Button variant="contained" fullWidth onClick={handleGoToCheckout} sx={{ py: 1.5 }}>
                 Continuar
               </Button>
             ) : null
           ) : (
-
-            <Box sx={{
-              display: 'flex',
-              flex: 1,
-              justifyContent: 'flex-end',
-              alignItems: 'center'
-            }}>
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'flex-end',
+                alignItems: 'center',
+                width: '100%',
+              }}
+            >
               <Button
                 variant="contained"
                 onClick={handleCreateOrder}
                 disabled={!canCreateOrder}
+                sx={{ width: { xs: '100%', sm: 'auto' } }}
               >
                 {isLoading ? 'Creando pedido...' : 'Crear pedido'}
               </Button>
-            </Box >
+            </Box>
           )
         }
       >
-        {
-          isLoading ? (
-            <LoadingScreen message="Procesando pedido..." fullScreen={false} />
-          ) : items.length === 0 ? (
-            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 200 }}>
-              <Typography variant="body1" color="text.secondary">Tu carrito está vacío.</Typography>
-            </Box>
-          ) : step === 'cart' ? (
-            // Paso 1: solo la lista de productos del carrito
-            <Box>
-              {items.map((item) => (
-                <Box key={item.variantId} sx={{ mb: 2 }}>
-                  <CartItemCard
-                    item={item}
-                    onUpdateQuantity={updateQuantity}
-                    onRemove={removeItem}
-                  />
-                </Box>
-              ))}
-            </Box>
-          ) : (
-            // Paso 2: formulario de envío a la izquierda, productos + resumen a la derecha.
-            // El container ocupa el 100% del alto disponible del drawer para que
-            // "Costo de envío" / "Total" queden siempre pegados abajo, sin scrollear.
-            <Grid container spacing={4} sx={{ height: '100%' }}>
-              <Grid
-                size={{ xs: 12, md: 6 }}
-                sx={{ height: '100%', minHeight: 0, overflowY: 'auto' }}
-              >
-                <CheckoutForm control={control} errors={errors} isBuyStock={isBuyStockMode}
-                  onClearAddress={handleClearAddress}/>
-              </Grid>
-
-              <Grid
-                size={{ xs: 12, md: 6 }}
-                sx={{ height: '100%', minHeight: 0, display: 'flex', flexDirection: 'column' }}
-              >
-                <Typography variant="h3" sx={{ mb: 2, flexShrink: 0 }}>Productos</Typography>
-
-                {/* Solo esta zona scrollea cuando hay muchos productos */}
-                <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto', pr: 0.5 }}>
-                  {items.map((item) => (
-                    <Box key={item.variantId} sx={{ mb: 2 }}>
-                      <CartItemCard
-                        item={item}
-                        onUpdateQuantity={updateQuantity}
-                        onRemove={removeItem}
-                      />
-                    </Box>
-                  ))}
-                </Box>
-
-                {/* Pegado abajo, siempre visible */}
-                <Box sx={{ flexShrink: 0 }}>
-                  <Divider sx={{ my: 2 }} />
-                  <CartSummary
-                    totalPrice={totalPrice}
-                    items={items}
-                    postalCode={postalCode}
-                    isFormValid={isValid}
-                  />
-                </Box>
-              </Grid>
+        {isLoading ? (
+          <LoadingScreen message="Procesando pedido..." fullScreen={false} />
+        ) : items.length === 0 ? (
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              minHeight: 200,
+            }}
+          >
+            <Typography variant="body1" color="text.secondary">
+              Tu carrito está vacío.
+            </Typography>
+          </Box>
+        ) : step === 'cart' ? (
+          <Box>
+            {items.map((item) => (
+              <Box key={item.variantId} sx={{ mb: 2 }}>
+                <CartItemCard
+                  item={item}
+                  onUpdateQuantity={updateQuantity}
+                  onRemove={removeItem}
+                />
+              </Box>
+            ))}
+          </Box>
+        ) : (
+          <Grid
+            container
+            spacing={{ xs: 3, md: 4 }}
+            sx={{ height: { xs: 'auto', md: '100%' } }}
+          >
+            <Grid
+              size={{ xs: 12, md: 6 }}
+              sx={{
+                height: { xs: 'auto', md: '100%' },
+                minHeight: 0,
+                overflowY: { xs: 'visible', md: 'auto' },
+              }}
+            >
+              <CheckoutForm
+                control={control}
+                errors={errors}
+                isBuyStock={isBuyStockMode}
+                onClearAddress={handleClearAddress}
+              />
             </Grid>
-          )}
-      </GenericDrawer >
 
-      {/* Modal de éxito */}
-      < SuccessModal open={success} onClose={handleSuccessClose} />
+            <Grid
+              size={{ xs: 12, md: 6 }}
+              sx={{
+                height: { xs: 'auto', md: '100%' },
+                minHeight: 0,
+                display: 'flex',
+                flexDirection: 'column',
+              }}
+            >
+              <Typography variant="h3" sx={{ mb: 2, flexShrink: 0 }}>
+                Productos
+              </Typography>
+
+              {/* Only this zone scrolls on md+ when there are many products */}
+              <Box
+                sx={{
+                  flex: 1,
+                  minHeight: 0,
+                  overflowY: { xs: 'visible', md: 'auto' },
+                  pr: 0.5,
+                }}
+              >
+                {items.map((item) => (
+                  <Box key={item.variantId} sx={{ mb: 2 }}>
+                    <CartItemCard
+                      item={item}
+                      onUpdateQuantity={updateQuantity}
+                      onRemove={removeItem}
+                    />
+                  </Box>
+                ))}
+              </Box>
+
+              <Box sx={{ flexShrink: 0 }}>
+                <Divider sx={{ my: 2 }} />
+                <CartSummary
+                  totalPrice={totalPrice}
+                  items={items}
+                  postalCode={postalCode}
+                  isFormValid={isValid}
+                />
+              </Box>
+            </Grid>
+          </Grid>
+        )}
+      </GenericDrawer>
+
+      <SuccessModal open={success} onClose={handleSuccessClose} />
     </>
   );
 };
