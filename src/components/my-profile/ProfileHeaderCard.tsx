@@ -23,13 +23,16 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({ user }) =>
     <Box
       sx={{
         display: 'flex',
+        flexDirection: { xs: 'column', sm: 'row' },
         alignItems: 'center',
-        gap: 2.5,
+        textAlign: { xs: 'center', sm: 'left' },
+        gap: { xs: 1.5, sm: 2.5 },
         backgroundColor: colors.white,
         borderRadius: '14px',
         boxShadow: '0px 2px 12px rgba(0, 0, 0, 0.08)',
-        p: 3,
-        mb: 3,
+        p: { xs: 2.5, sm: 3 },
+        mb: { xs: 2, md: 3 },
+        minWidth: 0,
       }}
     >
       <Box sx={{ position: 'relative', flexShrink: 0 }}>
@@ -44,7 +47,9 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({ user }) =>
             justifyContent: 'center',
           }}
         >
-          <Typography sx={{ fontSize: '28px', fontWeight: 600, color: '#6D28D9' }}>{initial}</Typography>
+          <Typography sx={{ fontSize: '28px', fontWeight: 600, color: '#6D28D9' }}>
+            {initial}
+          </Typography>
         </Box>
         <Box
           sx={{
@@ -65,11 +70,11 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({ user }) =>
         </Box>
       </Box>
 
-      <Box>
-        <Typography variant="h3">
+      <Box sx={{ minWidth: 0 }}>
+        <Typography variant="h3" sx={{ wordBreak: 'break-word' }}>
           {user.firstName} {user.lastName}
         </Typography>
-        <Typography variant="body1" sx={{ mb: 1 }}>
+        <Typography variant="body1" sx={{ mb: 1, wordBreak: 'break-word' }}>
           {user.email}
         </Typography>
         <Chip label={roleLabel} variant="outlined" size="small" />

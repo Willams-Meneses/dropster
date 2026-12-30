@@ -30,27 +30,30 @@ const PersonalInfoForm: React.FC<{ user: User }> = ({ user }) => {
   const { control, formState: { errors } } = form;
 
   return (
-    <Box>
-      <PageHeader 
-        title="Información personal" 
-        description="Datos referentes a tu persona ya sea física o jurídica." 
+    <Box sx={{ minWidth: 0 }}>
+      <PageHeader
+        title="Información personal"
+        description="Datos referentes a tu persona ya sea física o jurídica."
       />
 
-      <Box 
-        component="form" 
-        onSubmit={onSubmit} 
-        noValidate 
-        sx={{ 
-          backgroundColor: 'background.paper', 
-          p: 3, 
-          borderRadius: 2, 
-          boxShadow: '0px 2px 12px rgba(0,0,0,0.08)' 
+      <Box
+        component="form"
+        onSubmit={onSubmit}
+        noValidate
+        sx={{
+          backgroundColor: 'background.paper',
+          p: { xs: 2, sm: 3 },
+          borderRadius: 2,
+          boxShadow: '0px 2px 12px rgba(0,0,0,0.08)',
+          minWidth: 0,
         }}
       >
         <Grid container spacing={1.5}>
           <Grid size={{ xs: 12, md: 6 }}>
             <Box>
-              <Typography variant="subtitle2" sx={{ mb: 0.75 }}>Nombre</Typography>
+              <Typography variant="subtitle2" sx={{ mb: 0.75 }}>
+                Nombre
+              </Typography>
               <Controller
                 name="firstName"
                 control={control}
@@ -66,10 +69,12 @@ const PersonalInfoForm: React.FC<{ user: User }> = ({ user }) => {
               />
             </Box>
           </Grid>
-          
+
           <Grid size={{ xs: 12, md: 6 }}>
             <Box>
-              <Typography variant="subtitle2" sx={{ mb: 0.75 }}>Apellido</Typography>
+              <Typography variant="subtitle2" sx={{ mb: 0.75 }}>
+                Apellido
+              </Typography>
               <Controller
                 name="lastName"
                 control={control}
@@ -88,7 +93,9 @@ const PersonalInfoForm: React.FC<{ user: User }> = ({ user }) => {
 
           <Grid size={{ xs: 12, md: 6 }}>
             <Box>
-              <Typography variant="subtitle2" sx={{ mb: 0.75 }}>DNI</Typography>
+              <Typography variant="subtitle2" sx={{ mb: 0.75 }}>
+                DNI
+              </Typography>
               <Controller
                 name="dni"
                 control={control}
@@ -107,7 +114,9 @@ const PersonalInfoForm: React.FC<{ user: User }> = ({ user }) => {
 
           <Grid size={{ xs: 12, md: 6 }}>
             <Box>
-              <Typography variant="subtitle2" sx={{ mb: 0.75 }}>Teléfono de contacto</Typography>
+              <Typography variant="subtitle2" sx={{ mb: 0.75 }}>
+                Teléfono de contacto
+              </Typography>
               <Controller
                 name="phone"
                 control={control}
@@ -127,7 +136,9 @@ const PersonalInfoForm: React.FC<{ user: User }> = ({ user }) => {
           {/* Email Read-only con el MISMO formato y tamaño que los demás */}
           <Grid size={{ xs: 12, md: 6 }}>
             <Box>
-              <Typography variant="subtitle2" sx={{ mb: 0.75 }}>Email</Typography>
+              <Typography variant="subtitle2" sx={{ mb: 0.75 }}>
+                Email
+              </Typography>
               <TextField
                 value={user.email}
                 fullWidth
@@ -140,10 +151,11 @@ const PersonalInfoForm: React.FC<{ user: User }> = ({ user }) => {
         </Grid>
 
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 3 }}>
-          <Button 
-            type="submit" 
-            variant="contained" 
+          <Button
+            type="submit"
+            variant="contained"
             disabled={isSubmitting || !isValid}
+            sx={{ width: { xs: '100%', sm: 'auto' } }}
           >
             {isSubmitting ? 'Actualizando...' : 'Actualizar'}
           </Button>

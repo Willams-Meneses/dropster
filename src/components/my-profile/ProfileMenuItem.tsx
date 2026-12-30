@@ -25,14 +25,15 @@ export const ProfileMenuItem: React.FC<ProfileMenuItemProps> = ({
     sx={{
       display: 'flex',
       alignItems: 'center',
-      gap: 2,
-      px: 3,
-      py: 2.5,
+      gap: { xs: 1.5, sm: 2 },
+      px: { xs: 2, sm: 3 },
+      py: { xs: 2, sm: 2.5 },
       cursor: 'pointer',
       borderBottom: showDivider ? `1px solid ${colors.neutral[300]}` : 'none',
       '&:hover': {
         backgroundColor: colors.neutral[100],
       },
+      minWidth: 0,
     }}
   >
     <Box sx={{ position: 'relative', flexShrink: 0 }}>
@@ -66,16 +67,29 @@ export const ProfileMenuItem: React.FC<ProfileMenuItemProps> = ({
             justifyContent: 'center',
           }}
         >
-          <Typography sx={{ fontSize: '10px', color: colors.white, fontWeight: 700, lineHeight: 1 }}>!</Typography>
+          <Typography
+            sx={{
+              fontSize: '10px',
+              color: colors.white,
+              fontWeight: 700,
+              lineHeight: 1,
+            }}
+          >
+            !
+          </Typography>
         </Box>
       )}
     </Box>
 
     <Box sx={{ flex: 1, minWidth: 0 }}>
-      <Typography variant="h4">{title}</Typography>
-      <Typography variant="body1">{description}</Typography>
+      <Typography variant="h4" sx={{ wordBreak: 'break-word' }}>
+        {title}
+      </Typography>
+      <Typography variant="body1" sx={{ wordBreak: 'break-word' }}>
+        {description}
+      </Typography>
     </Box>
 
-    <ChevronRightIcon sx={{ color: colors.content.body }} />
+    <ChevronRightIcon sx={{ color: colors.content.body, flexShrink: 0 }} />
   </Box>
 );
